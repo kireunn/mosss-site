@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOSSS</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Шаблон страницы: {{...}} подставляется из js/app.js, sc-for — повтор, sc-if — условие -->
+<template id="tpl">
+<div style="font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #000000; background: #FFFFFF; display: flex; flex-direction: column; min-height: 100vh">
+
+  <!-- Бегущая строка -->
+  <button class="tick" onClick="{{goNew}}" aria-label="Смотреть новинки">
+    <span class="tick-in" aria-hidden="true">
+      <sc-for list="{{tick}}" as="t" hint-placeholder-count="16"><img src="img/logo-white.png" alt=""><span>н о в и н к и</span></sc-for>
+    </span>
+  </button>
+
+  <!-- Шапка -->
+  <header class="hd" onMouseLeave="{{leaveMega}}" onMouseEnter="{{keepMega}}">
+    <div class="wrap hrow" style="height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
+      <div class="hgap" style="display: flex; gap: 32px; align-items: center">
+        <button class="ib only-m" onClick="{{goMenu}}" aria-label="Меню"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="#000" stroke-width="1.2" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20"></path></svg></button>
+        <button class="ib only-m" onClick="{{toggleSearch}}" aria-label="Поиск"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.1" aria-hidden="true"><circle cx="7" cy="7" r="5.5"></circle><path d="M11 11l4 4"></path></svg></button>
+        <button class="hn2 only-d {{nW}}" onClick="{{openW}}" onMouseEnter="{{hoverW}}" aria-expanded="{{megaW}}">Женщинам</button>
+        <button class="hn2 only-d {{nM}}" onClick="{{openM}}" onMouseEnter="{{hoverM}}" aria-expanded="{{megaM}}">Мужчинам</button>
+      </div>
+      <button class="lk" onClick="{{goHome}}" aria-label="MOSSS — на главную" style="display: flex; align-items: center; height: 56px">
+        <img src="img/logo-gray.png" alt="MOSSS" class="hlogo" style="height: 34px; width: auto">
+      </button>
+      <div class="hgap" style="display: flex; gap: 32px; justify-content: flex-end; align-items: center">
+        <button class="ib only-d" onClick="{{toggleSearch}}" aria-label="Поиск" aria-expanded="{{searchOpen}}"><svg width="19" height="19" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.15" aria-hidden="true"><circle cx="7" cy="7" r="5.5"></circle><path d="M11 11l4 4"></path></svg></button>
+        <button class="ib" onClick="{{goFav}}" aria-label="Избранное"><svg width="20" height="18" viewBox="0 0 18 16" fill="{{favIcon}}" stroke="#000" stroke-width="1.15" aria-hidden="true"><path d="M9 15S1 10.2 1 5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.2-8 10-8 10z"></path></svg><sc-if value="{{hasFav}}" hint-placeholder-val="{{ false }}"><span class="cnt-b">{{favCount}}</span></sc-if></button>
+        <button class="ib hide-t-no" onClick="{{goLoyalty}}" aria-label="Профиль"><svg width="18" height="19" viewBox="0 0 16 17" fill="none" stroke="#000" stroke-width="1.15" aria-hidden="true"><circle cx="8" cy="5" r="4"></circle><path d="M1 16.5c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></button>
+        <button class="ib" onClick="{{goCart}}" aria-label="Корзина, {{cartCount}}"><svg width="18" height="20" viewBox="0 0 16 18" fill="none" stroke="#000" stroke-width="1.15" aria-hidden="true"><path d="M1.5 5.5h13l-1 12h-11z"></path><path d="M5 5.5V4a3 3 0 0 1 6 0v1.5"></path></svg><sc-if value="{{hasCart}}" hint-placeholder-val="{{ true }}"><span class="cnt-b">{{cartCount}}</span></sc-if></button>
+      </div>
+    </div>
+    <nav class="wrap nbar" aria-label="Разделы">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+        <button class="lk {{n.cls}}" onClick="{{n.go}}">{{n.label}}</button>
+      </sc-for>
+    </nav>
+    <sc-if value="{{searchOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="wrap drop" style="padding-top: 12px; padding-bottom: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #000">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1.1" aria-hidden="true"><circle cx="7" cy="7" r="5.5"></circle><path d="M11 11l4 4"></path></svg>
+          <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Поиск по каталогу</label>
+          <input id="q" value="{{q}}" onChange="{{onQ}}" autoFocus="{{ true }}" placeholder="Поиск по каталогу" autocomplete="off" style="flex: 1; min-width: 0; height: 52px; border: 0; background: transparent; font: inherit; font-size: 20px; color: #000; outline: none">
+          <button class="lk" onClick="{{clearQ}}" style="font-size: 14px">Закрыть</button>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 14px">
+          <span style="color: #8C8C8C; margin-right: 8px">Часто ищут</span>
+          <sc-for list="{{sugg}}" as="s" hint-placeholder-count="5"><button class="chipx" onClick="{{s.go}}">{{s.label}}</button></sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{megaOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="mega">
+        <div class="wrap mega-in">
+          <sc-for list="{{mega.top}}" as="x" hint-placeholder-count="3"><button class="{{x.cls}}" onClick="{{x.go}}">{{x.label}}</button></sc-for>
+          <span class="mega-sp" aria-hidden="true"></span>
+          <sc-for list="{{mega.cats}}" as="x" hint-placeholder-count="7"><button class="{{x.cls}}" onClick="{{x.go}}">{{x.label}}</button></sc-for>
+          <span class="mega-sp" aria-hidden="true"></span>
+          <button class="mega-l" onClick="{{mega.other.go}}">{{mega.other.label}}</button>
+        </div>
+        <button class="mega-scrim" onClick="{{closeMega}}" aria-label="Закрыть меню" tabindex="-1"></button>
+      </div>
+    </sc-if>
+  </header>
+
+  <main class="{{mainCls}}" style="flex: 1">
+
+    <!-- ГЛАВНАЯ -->
+    <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+      <div class="screen">
+        <!-- Слайдер -->
+        <section class="hero">
+          <sc-for list="{{slides}}" as="s" hint-placeholder-count="3">
+            <img class="{{s.cls}}" src="{{s.img}}" alt="" style="object-position: {{s.pos}}">
+          </sc-for>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,.14)"></div>
+          <button class="hero-cap" onClick="{{slide.go}}">{{slide.label}}</button>
+          <button class="arr" onClick="{{prevSlide}}" aria-label="Предыдущий слайд" style="left: 8px"><svg width="14" height="26" viewBox="0 0 14 26" fill="none" stroke="#fff" stroke-width="1.4" aria-hidden="true"><path d="M13 1L1 13l12 12"></path></svg></button>
+          <button class="arr" onClick="{{nextSlide}}" aria-label="Следующий слайд" style="right: 8px"><svg width="14" height="26" viewBox="0 0 14 26" fill="none" stroke="#fff" stroke-width="1.4" aria-hidden="true"><path d="M1 1l12 12L1 25"></path></svg></button>
+          <div class="dots"><sc-for list="{{slides}}" as="s" hint-placeholder-count="3"><button class="{{s.dot}}" onClick="{{s.pick}}" aria-label="Слайд {{s.n}}"></button></sc-for></div>
+        </section>
+
+        <!-- Крупная полоса с текстом -->
+        <div class="bigband" aria-hidden="true"><div class="bb-in"><b>MOSSS</b><i></i><span>New drop</span><i></i><b>Bishkek</b><i></i><span>Forever young</span><i></i><b>MOSSS</b><i></i><span>New drop</span><i></i><b>Bishkek</b><i></i><span>Forever young</span><i></i></div></div>
+
+        <!-- Кадр на всю ширину -->
+        <section>
+          <button class="ph unveil" onClick="{{edA.open}}" aria-label="{{edA.name}}" style="aspect-ratio: 16 / 7.5; min-height: 380px"><img src="{{edA.img}}" alt="" loading="lazy" style="object-position: 50% 25%"></button>
+          <button class="lk wrap ed-cap" onClick="{{edA.open}}">{{edA.name}}<br>{{edA.price}}</button>
+        </section>
+
+        <!-- Кадр по центру -->
+        <section class="ed-mid">
+          <div style="width: 100%; max-width: 560px; margin: 0 auto">
+            <button class="ph unveil" onClick="{{edB.open}}" aria-label="{{edB.name}}" style="aspect-ratio: 4 / 5"><img src="{{edB.img}}" alt="" loading="lazy" style="object-position: 50% 30%"></button>
+            <button class="lk ed-cap" onClick="{{edB.open}}" style="padding-left: 0">{{edB.name}}<br>{{edB.price}}</button>
+          </div>
+        </section>
+
+        <!-- Бестселлеры -->
+        <section class="wrap sec" style="margin-top: 72px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 28px">
+            <h2 class="h2">Бестселлеры</h2>
+            <button class="lk ul2" onClick="{{goBest}}">Смотреть все</button>
+          </div>
+          <div class="g4">
+            <sc-for list="{{homeBest}}" as="p" hint-placeholder-count="8">
+              <div class="card ic2 {{p.soonCls}}">
+                <div class="ic2-media">
+                  <div class="ph2" onClick="{{p.open}}" role="link" tabindex="0" aria-label="{{p.name}}">
+                    <span class="slides"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><img class="{{q.cls}}" src="{{q.src}}" alt="" loading="lazy"></sc-for></span>
+                    <span class="zs" aria-hidden="true"><sc-for list="{{p.zs}}" as="z" hint-placeholder-count="3"><span class="{{z}}"></span></sc-for></span>
+                    <span class="bars" aria-hidden="true"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><i class="{{q.bcls}}"></i></sc-for></span>
+                    <span class="nph" aria-hidden="true">{{p.nphTxt}}</span>
+                  </div>
+                  <span class="badges">
+                    <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><i class="bd bd-soon">Скоро</i></sc-if>
+                    <sc-if value="{{p.isNew}}" hint-placeholder-val="{{ true }}"><i class="bd bd-new">New</i></sc-if>
+                    <sc-if value="{{p.isBest}}" hint-placeholder-val="{{ false }}"><i class="bd bd-hit">Хит</i></sc-if>
+                    <sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><i class="bd bd-sale">{{p.off}}</i></sc-if>
+                  </span>
+                  <button class="{{p.favCls2}}" onClick="{{p.fav}}" aria-label="В избранное"><svg width="18" height="16" viewBox="0 0 18 16" fill="{{p.heart}}" stroke="#000" stroke-width="1.2" aria-hidden="true"><path d="M9 15S1 10.2 1 5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.2-8 10-8 10z"></path></svg></button>
+                  <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}">
+                    <div class="qa"><span class="qa-t">{{p.qaTitle}}</span><div class="qa-s"><sc-for list="{{p.qs}}" as="q" hint-placeholder-count="3"><button class="qa-b" onClick="{{q.pick}}">{{q.label}}</button></sc-for></div></div>
+                  </sc-if>
+                </div>
+                <div class="ic2-info">
+                  <div class="r1"><button class="pn" onClick="{{p.open}}">{{p.name}}</button><span class="sw2"><sc-for list="{{p.sw}}" as="c" hint-placeholder-count="2"><span style="background: {{c}}"></span></sc-for></span></div>
+                  <div class="r2"><span class="pr">{{p.price}}</span><sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><s>{{p.old}}</s></sc-if></div>
+                  <div class="r3"><span>{{p.sizesTxt}}</span><sc-if value="{{p.hasKaspi}}" hint-placeholder-val="{{ false }}"><span class="kpill">Kaspi</span></sc-if></div>
+                </div>
+                <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}"><button class="{{p.addCls}} tap" onClick="{{p.add}}">{{p.addLabel}}</button></sc-if>
+                <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><a class="addb soonb" href="{{p.wa}}" target="_blank" rel="noopener">Узнать о поступлении</a></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <!-- Два кадра рядом -->
+        <section class="sec" style="margin-top: 96px">
+          <div class="two">
+            <button class="ph unveil" onClick="{{edC.open}}" aria-label="{{edC.name}}" style="aspect-ratio: 4 / 5"><img src="{{edC.img}}" alt="" loading="lazy" style="object-position: 50% 30%"></button>
+            <button class="ph unveil" onClick="{{edC.open}}" aria-label="{{edC.name}}" style="aspect-ratio: 4 / 5"><img src="{{edC.img2}}" alt="" loading="lazy" style="object-position: 50% 30%"></button>
+          </div>
+          <button class="lk wrap ed-cap" onClick="{{edC.open}}">{{edC.name}}<br>{{edC.price}}</button>
+        </section>
+
+        <!-- Баннер модели Zip Cloud Hoodie -->
+        <section class="sec" style="margin-top: 72px; position: relative">
+          <button class="ph unveil" onClick="{{edE.open}}" aria-label="{{edE.name}}" style="aspect-ratio: 16 / 7.5; min-height: 380px"><img src="img/r_64069.jpg" alt="" loading="lazy" style="object-position: 50% 28%"></button>
+          <button class="hero-cap" onClick="{{edE.open}}">{{edE.name}} · {{edE.price}}</button>
+        </section>
+
+        <!-- Скоро в наличии -->
+        <section class="wrap sec" style="margin-top: 72px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px">
+            <h2 class="h2">Скоро в наличии</h2>
+            <button class="lk ul2" onClick="{{goSoon}}">Смотреть все</button>
+          </div>
+          <p class="txt" style="margin: 0 0 28px; max-width: 560px">Новые модели, которые уже можно посмотреть. Нажмите «Узнать о поступлении» — напишем в WhatsApp, когда вещь появится в продаже.</p>
+          <div class="g4">
+            <sc-for list="{{homeSoon}}" as="p" hint-placeholder-count="2">
+              <div class="card ic2 {{p.soonCls}}">
+                <div class="ic2-media">
+                  <div class="ph2" onClick="{{p.open}}" role="link" tabindex="0" aria-label="{{p.name}}">
+                    <span class="slides"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><img class="{{q.cls}}" src="{{q.src}}" alt="" loading="lazy"></sc-for></span>
+                    <span class="zs" aria-hidden="true"><sc-for list="{{p.zs}}" as="z" hint-placeholder-count="3"><span class="{{z}}"></span></sc-for></span>
+                    <span class="bars" aria-hidden="true"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><i class="{{q.bcls}}"></i></sc-for></span>
+                    <span class="nph" aria-hidden="true">{{p.nphTxt}}</span>
+                  </div>
+                  <span class="badges">
+                    <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><i class="bd bd-soon">Скоро</i></sc-if>
+                    <sc-if value="{{p.isNew}}" hint-placeholder-val="{{ true }}"><i class="bd bd-new">New</i></sc-if>
+                    <sc-if value="{{p.isBest}}" hint-placeholder-val="{{ false }}"><i class="bd bd-hit">Хит</i></sc-if>
+                    <sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><i class="bd bd-sale">{{p.off}}</i></sc-if>
+                  </span>
+                  <button class="{{p.favCls2}}" onClick="{{p.fav}}" aria-label="В избранное"><svg width="18" height="16" viewBox="0 0 18 16" fill="{{p.heart}}" stroke="#000" stroke-width="1.2" aria-hidden="true"><path d="M9 15S1 10.2 1 5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.2-8 10-8 10z"></path></svg></button>
+                  <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}">
+                    <div class="qa"><span class="qa-t">{{p.qaTitle}}</span><div class="qa-s"><sc-for list="{{p.qs}}" as="q" hint-placeholder-count="3"><button class="qa-b" onClick="{{q.pick}}">{{q.label}}</button></sc-for></div></div>
+                  </sc-if>
+                </div>
+                <div class="ic2-info">
+                  <div class="r1"><button class="pn" onClick="{{p.open}}">{{p.name}}</button><span class="sw2"><sc-for list="{{p.sw}}" as="c" hint-placeholder-count="2"><span style="background: {{c}}"></span></sc-for></span></div>
+                  <div class="r2"><span class="pr">{{p.price}}</span><sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><s>{{p.old}}</s></sc-if></div>
+                  <div class="r3"><span>{{p.sizesTxt}}</span><sc-if value="{{p.hasKaspi}}" hint-placeholder-val="{{ false }}"><span class="kpill">Kaspi</span></sc-if></div>
+                </div>
+                <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}"><button class="{{p.addCls}} tap" onClick="{{p.add}}">{{p.addLabel}}</button></sc-if>
+                <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><a class="addb soonb" href="{{p.wa}}" target="_blank" rel="noopener">Узнать о поступлении</a></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <!-- Новинки -->
+        <section class="wrap sec" style="margin-top: 72px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 28px">
+            <h2 class="h2">Новинки</h2>
+            <button class="lk ul2" onClick="{{goNew}}">Смотреть все</button>
+          </div>
+          <div class="g4">
+            <sc-for list="{{homeNew}}" as="p" hint-placeholder-count="4">
+              <div class="card ic2 {{p.soonCls}}">
+                <div class="ic2-media">
+                  <div class="ph2" onClick="{{p.open}}" role="link" tabindex="0" aria-label="{{p.name}}">
+                    <span class="slides"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><img class="{{q.cls}}" src="{{q.src}}" alt="" loading="lazy"></sc-for></span>
+                    <span class="zs" aria-hidden="true"><sc-for list="{{p.zs}}" as="z" hint-placeholder-count="3"><span class="{{z}}"></span></sc-for></span>
+                    <span class="bars" aria-hidden="true"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><i class="{{q.bcls}}"></i></sc-for></span>
+                    <span class="nph" aria-hidden="true">{{p.nphTxt}}</span>
+                  </div>
+                  <span class="badges">
+                    <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><i class="bd bd-soon">Скоро</i></sc-if>
+                    <sc-if value="{{p.isNew}}" hint-placeholder-val="{{ true }}"><i class="bd bd-new">New</i></sc-if>
+                    <sc-if value="{{p.isBest}}" hint-placeholder-val="{{ false }}"><i class="bd bd-hit">Хит</i></sc-if>
+                    <sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><i class="bd bd-sale">{{p.off}}</i></sc-if>
+                  </span>
+                  <button class="{{p.favCls2}}" onClick="{{p.fav}}" aria-label="В избранное"><svg width="18" height="16" viewBox="0 0 18 16" fill="{{p.heart}}" stroke="#000" stroke-width="1.2" aria-hidden="true"><path d="M9 15S1 10.2 1 5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.2-8 10-8 10z"></path></svg></button>
+                  <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}">
+                    <div class="qa"><span class="qa-t">{{p.qaTitle}}</span><div class="qa-s"><sc-for list="{{p.qs}}" as="q" hint-placeholder-count="3"><button class="qa-b" onClick="{{q.pick}}">{{q.label}}</button></sc-for></div></div>
+                  </sc-if>
+                </div>
+                <div class="ic2-info">
+                  <div class="r1"><button class="pn" onClick="{{p.open}}">{{p.name}}</button><span class="sw2"><sc-for list="{{p.sw}}" as="c" hint-placeholder-count="2"><span style="background: {{c}}"></span></sc-for></span></div>
+                  <div class="r2"><span class="pr">{{p.price}}</span><sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><s>{{p.old}}</s></sc-if></div>
+                  <div class="r3"><span>{{p.sizesTxt}}</span><sc-if value="{{p.hasKaspi}}" hint-placeholder-val="{{ false }}"><span class="kpill">Kaspi</span></sc-if></div>
+                </div>
+                <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}"><button class="{{p.addCls}} tap" onClick="{{p.add}}">{{p.addLabel}}</button></sc-if>
+                <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><a class="addb soonb" href="{{p.wa}}" target="_blank" rel="noopener">Узнать о поступлении</a></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <!-- Кадр по центру -->
+        <section class="ed-mid sec" style="margin-top: 96px">
+          <div style="width: 100%; max-width: 560px; margin: 0 auto">
+            <button class="ph unveil" onClick="{{edD.open}}" aria-label="{{edD.name}}" style="aspect-ratio: 4 / 5"><img src="{{edD.img}}" alt="" loading="lazy" style="object-position: 50% 30%"></button>
+            <button class="lk ed-cap" onClick="{{edD.open}}" style="padding-left: 0">{{edD.name}}<br>{{edD.price}}</button>
+          </div>
+        </section>
+
+        <!-- Клуб -->
+        <section class="sec" style="margin-top: 72px; position: relative">
+          <button class="ph unveil" onClick="{{goLoyalty}}" aria-label="Клуб MOSSS" style="aspect-ratio: 16 / 7.5; min-height: 380px"><img src="img/r_64080.jpg" alt="" loading="lazy" style="object-position: 50% 30%"></button>
+          <button class="hero-cap" onClick="{{goLoyalty}}">Клуб MOSSS — скидка до 15%</button>
+        </section>
+      </div>
+    </sc-if>
+    <!-- КАТАЛОГ -->
+    <sc-if value="{{isCatalog}}" hint-placeholder-val="{{ false }}">
+      <div class="screen m">
+        <div class="wrap cat-head" style="padding-top: 40px; display: flex; gap: 10px 28px; align-items: baseline; flex-wrap: wrap">
+          <sc-if value="{{isGender}}" hint-placeholder-val="{{ true }}">
+            <button class="big {{tabW}}" onClick="{{goW}}">Женщинам</button>
+            <button class="big {{tabM}}" onClick="{{goM}}">Мужчинам</button>
+          </sc-if>
+          <sc-if value="{{notGender}}" hint-placeholder-val="{{ false }}"><h1 class="big">{{catTitle}}</h1></sc-if>
+          <span class="cat-count" style="font-size: 14px; color: #8C8C8C">{{found}}</span>
+        </div>
+        <sc-if value="{{hasCatNote}}" hint-placeholder-val="{{ false }}"><p class="wrap txt" style="margin: 12px 0 0">{{catNote}}</p></sc-if>
+
+        <div class="wrap" style="position: relative; z-index: 30; margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; border-top: 1px solid #E6E6E6; border-bottom: 1px solid #E6E6E6">
+          <div style="display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap">
+            <button class="tb" onClick="{{togglePanel}}" aria-expanded="{{panelOpen}}"><svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="#000" stroke-width="1.1" aria-hidden="true"><path d="M0 2h14M0 6h14M0 10h14"></path><circle cx="4" cy="2" r="1.6" fill="#fff"></circle><circle cx="10" cy="6" r="1.6" fill="#fff"></circle><circle cx="6" cy="10" r="1.6" fill="#fff"></circle></svg>Фильтры{{countLabel}}</button>
+            <sc-for list="{{chips}}" as="c" hint-placeholder-count="0">
+              <button class="chipx" onClick="{{c.remove}}" aria-label="Убрать фильтр {{c.label}}">{{c.label}} <span aria-hidden="true">✕</span></button>
+            </sc-for>
+            <sc-if value="{{hasActive}}" hint-placeholder-val="{{ false }}"><button class="tb pink" onClick="{{resetF}}">Сбросить все</button></sc-if>
+          </div>
+          <div style="position: relative">
+            <sc-if value="{{sortOpen}}" hint-placeholder-val="{{ false }}"><button class="scrim" onClick="{{closeSort}}" aria-label="Закрыть сортировку" tabindex="-1"></button></sc-if>
+            <button class="tb" onClick="{{toggleSort}}" aria-haspopup="listbox" aria-expanded="{{sortOpen}}"><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="#000" stroke-width="1.2" aria-hidden="true" style="margin-right: 6px"><path d="M1 1l4 4 4-4"></path></svg>{{sortLabel}}</button>
+            <sc-if value="{{sortOpen}}" hint-placeholder-val="{{ false }}">
+              <div class="smenu" role="listbox" aria-label="Сортировка">
+                <sc-for list="{{sortOpts}}" as="o" hint-placeholder-count="4">
+                  <button class="{{o.cls}}" role="option" aria-selected="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <sc-if value="{{panelOpen}}" hint-placeholder-val="{{ false }}">
+          <div class="drop panel wrap fpanel" style="padding-top: 32px; padding-bottom: 32px">
+            <div class="fsheet-h"><span>Фильтры{{countLabel}}</span><button onClick="{{togglePanel}}" aria-label="Закрыть фильтры">✕</button></div>
+            <div class="fgrid" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 40px">
+              <div>
+                <h3 class="fh">Категория</h3>
+                <sc-for list="{{fCats}}" as="o" hint-placeholder-count="4">
+                  <button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span class="box"></span>{{o.label}} <span class="cnt">{{o.n}}</span></button>
+                </sc-for>
+              </div>
+              <div>
+                <h3 class="fh">Размер</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <sc-for list="{{fSizes}}" as="o" hint-placeholder-count="5"><button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}">{{o.label}}</button></sc-for>
+                </div>
+              </div>
+              <div>
+                <h3 class="fh">Цвет</h3>
+                <sc-for list="{{fColors}}" as="o" hint-placeholder-count="6">
+                  <button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span class="sq" style="background: {{o.hex}}"></span>{{o.label}} <span class="cnt">{{o.n}}</span></button>
+                </sc-for>
+              </div>
+              <div>
+                <h3 class="fh">Цена</h3>
+                <sc-for list="{{fPrices}}" as="o" hint-placeholder-count="4">
+                  <button class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span class="box"></span>{{o.label}} <span class="cnt">{{o.n}}</span></button>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 12px">
+                <button class="btn btn-dark" onClick="{{togglePanel}}" style="width: 100%">{{showBtn}}</button>
+                <button class="tb tb-mut u" onClick="{{resetF}}" style="align-self: center">Сбросить все</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+          <div class="drop" style="padding: 96px 16px 32px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+            <span class="st">{{emptyTitle}}</span>
+            <span class="txt">{{emptyText}}</span>
+            <button class="lk u" onClick="{{emptyGo}}" style="margin-top: 8px; font-size: 13px">{{emptyBtn}}</button>
+          </div>
+        </sc-if>
+
+        <div class="wrap g4 {{anim}}" style="margin-top: 20px">
+          <sc-for list="{{items}}" as="p" hint-placeholder-count="8">
+              <div class="card ic2 {{p.soonCls}}">
+                <div class="ic2-media">
+                  <div class="ph2" onClick="{{p.open}}" role="link" tabindex="0" aria-label="{{p.name}}">
+                    <span class="slides"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><img class="{{q.cls}}" src="{{q.src}}" alt="" loading="lazy"></sc-for></span>
+                    <span class="zs" aria-hidden="true"><sc-for list="{{p.zs}}" as="z" hint-placeholder-count="3"><span class="{{z}}"></span></sc-for></span>
+                    <span class="bars" aria-hidden="true"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><i class="{{q.bcls}}"></i></sc-for></span>
+                    <span class="nph" aria-hidden="true">{{p.nphTxt}}</span>
+                  </div>
+                  <span class="badges">
+                    <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><i class="bd bd-soon">Скоро</i></sc-if>
+                    <sc-if value="{{p.isNew}}" hint-placeholder-val="{{ true }}"><i class="bd bd-new">New</i></sc-if>
+                    <sc-if value="{{p.isBest}}" hint-placeholder-val="{{ false }}"><i class="bd bd-hit">Хит</i></sc-if>
+                    <sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><i class="bd bd-sale">{{p.off}}</i></sc-if>
+                  </span>
+                  <button class="{{p.favCls2}}" onClick="{{p.fav}}" aria-label="В избранное"><svg width="18" height="16" viewBox="0 0 18 16" fill="{{p.heart}}" stroke="#000" stroke-width="1.2" aria-hidden="true"><path d="M9 15S1 10.2 1 5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.2-8 10-8 10z"></path></svg></button>
+                  <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}">
+                    <div class="qa"><span class="qa-t">{{p.qaTitle}}</span><div class="qa-s"><sc-for list="{{p.qs}}" as="q" hint-placeholder-count="3"><button class="qa-b" onClick="{{q.pick}}">{{q.label}}</button></sc-for></div></div>
+                  </sc-if>
+                </div>
+                <div class="ic2-info">
+                  <div class="r1"><button class="pn" onClick="{{p.open}}">{{p.name}}</button><span class="sw2"><sc-for list="{{p.sw}}" as="c" hint-placeholder-count="2"><span style="background: {{c}}"></span></sc-for></span></div>
+                  <div class="r2"><span class="pr">{{p.price}}</span><sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><s>{{p.old}}</s></sc-if></div>
+                  <div class="r3"><span>{{p.sizesTxt}}</span><sc-if value="{{p.hasKaspi}}" hint-placeholder-val="{{ false }}"><span class="kpill">Kaspi</span></sc-if></div>
+                </div>
+                <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}"><button class="{{p.addCls}} tap" onClick="{{p.add}}">{{p.addLabel}}</button></sc-if>
+                <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><a class="addb soonb" href="{{p.wa}}" target="_blank" rel="noopener">Узнать о поступлении</a></sc-if>
+              </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{hasMore}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 56px; display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 12px">
+            <span style="color: #8C8C8C">Показано {{shown}} из {{catTotal}}</span>
+            <div style="width: 200px; height: 1px; background: #E6E6E6; position: relative"><div style="position: absolute; left: 0; top: 0; height: 1px; background: #000000; width: {{progress}}; transition: width .6s"></div></div>
+            <button class="lk u" onClick="{{more}}" style="margin-top: 8px; font-size: 13px">Показать ещё</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- КАРТОЧКА ТОВАРА -->
+    <sc-if value="{{isProduct}}" hint-placeholder-val="{{ false }}">
+      <div class="screen wrap m" style="padding-top: 20px">
+        <div style="font-size: 11px; color: #8C8C8C; display: flex; gap: 8px; flex-wrap: wrap">
+          <button class="lk" onClick="{{goHome}}" style="color: #8C8C8C">Главная</button><span>/</span>
+          <button class="lk" onClick="{{pr.goLine}}" style="color: #8C8C8C">{{pr.line}}</button><span>/</span><span>{{pr.cat}}</span>
+        </div>
+        <div class="split" style="margin-top: 20px; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 48px; align-items: start">
+          <div class="pgal">
+            <sc-for list="{{gallery}}" as="g" hint-placeholder-count="4">
+              <div class="ph" style="aspect-ratio: 4 / 5; cursor: default"><img src="{{g.src}}" alt="{{pr.name}}, фото {{g.n}}" style="object-position: 50% 30%"></div>
+            </sc-for>
+          </div>
+          <div class="sticky" style="position: sticky; top: 20px; display: flex; flex-direction: column; gap: 28px; padding-top: 8px">
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-if value="{{pr.hasTag}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; color: #8C8C8C">{{pr.tagLine}}</span></sc-if>
+              <h1 class="st" style="font-size: 20px">{{pr.name}}</h1>
+              <span style="display: flex; gap: 12px; font-size: 14px"><span>{{pr.price}}</span><sc-if value="{{pr.isSale}}" hint-placeholder-val="{{ false }}"><s style="color: #A6A6A6">{{pr.old}}</s><span>{{pr.off}}</span></sc-if></span>
+              <p class="txt" style="margin: 6px 0 0">{{pr.desc}}</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 12px">Цвет: <span style="color: #8C8C8C">{{pr.colorName}}</span></span>
+              <div style="display: flex; gap: 4px">
+                <sc-for list="{{pr.colors}}" as="c" hint-placeholder-count="2">
+                  <button class="{{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.n}}"><span style="width: 22px; height: 22px; background: {{c.hex}}; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12)"></span></button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px"><span>Размер</span><button class="lk u" onClick="{{goSize}}" style="font-size: 11px; color: #8C8C8C">Таблица размеров</button></div>
+              <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{pr.sizes}}" as="s" hint-placeholder-count="5"><button class="{{s.cls}}" onClick="{{s.pick}}" style="height: 44px">{{s.label}}</button></sc-for>
+              </div>
+              <sc-if value="{{warn}}" hint-placeholder-val="{{ false }}"><span class="drop" style="font-size: 12px">Выберите размер</span></sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <sc-if value="{{pr.notSoon}}" hint-placeholder-val="{{ true }}"><button class="{{addCls}}" onClick="{{addToCart}}" style="width: 100%">{{addLabel}}</button></sc-if>
+              <sc-if value="{{pr.hasKaspi}}" hint-placeholder-val="{{ false }}"><a class="btn btn-line" href="{{pr.kaspi}}" target="_blank" rel="noopener" style="width: 100%">Купить на Kaspi</a></sc-if>
+              <sc-if value="{{pr.soon}}" hint-placeholder-val="{{ false }}"><div class="soonbox"><span style="font-size: 13px">Скоро в наличии</span><span class="txt" style="font-size: 13px">Модель пока не в продаже. Напишите нам — сообщим, когда она появится.</span><a class="btn btn-dark wa" href="{{pr.wa}}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" stroke-linejoin="round"></path><path d="M9 8.6c.2-.5.6-.6 1-.6l.6 1.5-.6.8c.5 1 1.3 1.8 2.4 2.4l.8-.6 1.5.6c0 .4-.1.8-.6 1-.9.5-2.6.2-4.2-1.4S8.5 9.5 9 8.6z" fill="currentColor" stroke="none"></path></svg> Узнать о поступлении</a></div></sc-if>
+              <div style="display: flex; justify-content: space-between; font-size: 12px">
+                <button class="lk u" onClick="{{pr.fav}}">{{pr.favLabel}}</button>
+                <sc-if value="{{added}}" hint-placeholder-val="{{ false }}"><button class="lk u drop" onClick="{{goCart}}">Перейти в корзину →</button></sc-if>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; border-bottom: 1px solid #E6E6E6">
+              <sc-for list="{{acc}}" as="a" hint-placeholder-count="3">
+                <div>
+                  <button class="acc" onClick="{{a.toggle}}"><span>{{a.title}}</span><span>{{a.sign}}</span></button>
+                  <sc-if value="{{a.open}}" hint-placeholder-val="{{ false }}"><p class="txt drop" style="margin: 0 0 18px">{{a.text}}</p></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <section style="margin-top: 96px">
+          <h2 class="h2" style="margin-bottom: 28px">С этим носят</h2>
+          <div class="g4">
+            <sc-for list="{{related}}" as="p" hint-placeholder-count="4">
+              <div class="card ic2 {{p.soonCls}}">
+                <div class="ic2-media">
+                  <div class="ph2" onClick="{{p.open}}" role="link" tabindex="0" aria-label="{{p.name}}">
+                    <span class="slides"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><img class="{{q.cls}}" src="{{q.src}}" alt="" loading="lazy"></sc-for></span>
+                    <span class="zs" aria-hidden="true"><sc-for list="{{p.zs}}" as="z" hint-placeholder-count="3"><span class="{{z}}"></span></sc-for></span>
+                    <span class="bars" aria-hidden="true"><sc-for list="{{p.ph}}" as="q" hint-placeholder-count="3"><i class="{{q.bcls}}"></i></sc-for></span>
+                    <span class="nph" aria-hidden="true">{{p.nphTxt}}</span>
+                  </div>
+                  <span class="badges">
+                    <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><i class="bd bd-soon">Скоро</i></sc-if>
+                    <sc-if value="{{p.isNew}}" hint-placeholder-val="{{ true }}"><i class="bd bd-new">New</i></sc-if>
+                    <sc-if value="{{p.isBest}}" hint-placeholder-val="{{ false }}"><i class="bd bd-hit">Хит</i></sc-if>
+                    <sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><i class="bd bd-sale">{{p.off}}</i></sc-if>
+                  </span>
+                  <button class="{{p.favCls2}}" onClick="{{p.fav}}" aria-label="В избранное"><svg width="18" height="16" viewBox="0 0 18 16" fill="{{p.heart}}" stroke="#000" stroke-width="1.2" aria-hidden="true"><path d="M9 15S1 10.2 1 5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.2-8 10-8 10z"></path></svg></button>
+                  <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}">
+                    <div class="qa"><span class="qa-t">{{p.qaTitle}}</span><div class="qa-s"><sc-for list="{{p.qs}}" as="q" hint-placeholder-count="3"><button class="qa-b" onClick="{{q.pick}}">{{q.label}}</button></sc-for></div></div>
+                  </sc-if>
+                </div>
+                <div class="ic2-info">
+                  <div class="r1"><button class="pn" onClick="{{p.open}}">{{p.name}}</button><span class="sw2"><sc-for list="{{p.sw}}" as="c" hint-placeholder-count="2"><span style="background: {{c}}"></span></sc-for></span></div>
+                  <div class="r2"><span class="pr">{{p.price}}</span><sc-if value="{{p.isSale}}" hint-placeholder-val="{{ false }}"><s>{{p.old}}</s></sc-if></div>
+                  <div class="r3"><span>{{p.sizesTxt}}</span><sc-if value="{{p.hasKaspi}}" hint-placeholder-val="{{ false }}"><span class="kpill">Kaspi</span></sc-if></div>
+                </div>
+                <sc-if value="{{p.notSoon}}" hint-placeholder-val="{{ true }}"><button class="{{p.addCls}} tap" onClick="{{p.add}}">{{p.addLabel}}</button></sc-if>
+                <sc-if value="{{p.soon}}" hint-placeholder-val="{{ false }}"><a class="addb soonb" href="{{p.wa}}" target="_blank" rel="noopener">Узнать о поступлении</a></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- КОРЗИНА -->
+    <sc-if value="{{isCart}}" hint-placeholder-val="{{ false }}">
+      <div class="screen wrap m" style="padding-top: 40px; display: flex; flex-direction: column; gap: 28px">
+        <div style="display: flex; align-items: baseline; gap: 16px"><h1 class="st">Корзина</h1><span style="font-size: 12px; color: #8C8C8C">[{{cartLabel}}]</span></div>
+        <sc-if value="{{cartEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 80px 0 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; border-top: 1px solid #E6E6E6">
+            <span class="st">Корзина пуста</span>
+            <span class="txt">Загляните в новинки — там много хорошего</span>
+            <button class="lk u" onClick="{{goNew}}" style="font-size: 13px; margin-top: 8px">Смотреть новинки</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{cartFull}}" hint-placeholder-val="{{ true }}">
+          <div class="split" style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 56px; align-items: start">
+            <div style="display: flex; flex-direction: column; border-top: 1px solid #E6E6E6">
+              <sc-for list="{{cartItems}}" as="it" hint-placeholder-count="2">
+                <div style="display: flex; gap: 24px; padding: 24px 0; border-bottom: 1px solid #E6E6E6">
+                  <button class="ph ithumb" onClick="{{it.open}}" aria-label="{{it.name}}" style="flex: none; width: 132px; aspect-ratio: 4 / 5"><img src="{{it.img}}" alt=""></button>
+                  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+                    <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap"><button class="pn" onClick="{{it.open}}" style="font-size: 13px">{{it.name}}</button><span style="font-size: 13px">{{it.lineTotal}}</span></div>
+                    <span style="color: #8C8C8C">{{it.color}} · {{it.size}} · {{it.priceEach}}</span>
+                    <div style="margin-top: auto; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+                      <div style="display: flex; align-items: center; border: 1px solid #DADADA"><button class="qty" onClick="{{it.dec}}" aria-label="Меньше">−</button><span style="min-width: 28px; text-align: center">{{it.qty}}</span><button class="qty" onClick="{{it.inc}}" aria-label="Больше">+</button></div>
+                      <div style="display: flex; gap: 20px"><button class="lk u" onClick="{{it.toFav}}">{{it.favLabel}}</button><button class="lk u" onClick="{{it.remove}}">Удалить</button></div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+              <button class="lk u" onClick="{{goW}}" style="align-self: flex-start; margin-top: 20px; font-size: 12px">← Продолжить покупки</button>
+            </div>
+            <aside class="sticky panel" style="position: sticky; top: 20px; padding: 28px; display: flex; flex-direction: column; gap: 14px; font-size: 12px">
+              <span style="font-weight: 500">Ваш заказ</span>
+              <div style="display: flex; justify-content: space-between"><span>Товары · {{cartCount}}</span><span>{{subtotal}}</span></div>
+              <sc-if value="{{hasSaving}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; color: #8C8C8C"><span>Скидка</span><span>−{{saving}}</span></div></sc-if>
+              <div style="display: flex; justify-content: space-between; color: #8C8C8C"><span>Доставка</span><span>при оформлении</span></div>
+              <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid #DADADA; font-size: 14px"><span>Итого</span><span style="font-size: 18px">{{subtotal}}</span></div>
+              <button class="btn btn-dark" onClick="{{goCheckout}}" style="margin-top: 6px">Оформить заказ</button>
+              <button class="lk u" onClick="{{goLoyalty}}" style="font-size: 11px; color: #8C8C8C; align-self: center">Клуб MOSSS — скидка до 15%</button>
+            </aside>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ОФОРМЛЕНИЕ -->
+    <sc-if value="{{isCheckout}}" hint-placeholder-val="{{ false }}">
+      <div class="screen wrap m" style="padding-top: 40px; padding-bottom: 24px">
+        <div class="split" style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 64px; align-items: start; max-width: 1280px; margin: 0 auto">
+          <div style="display: flex; flex-direction: column; gap: 48px">
+            <div style="display: flex; flex-direction: column; gap: 14px"><button class="lk u" onClick="{{goCart}}" style="align-self: flex-start; font-size: 12px">← В корзину</button><h1 class="st">Оформление</h1></div>
+            <section style="display: flex; flex-direction: column; gap: 22px">
+              <h2 style="margin: 0; font-size: 14px; font-weight: 500">01 — Контакты</h2>
+              <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px">
+                <label class="fld" for="c-name">Имя и фамилия<input id="c-name" class="inp" autocomplete="name"></label>
+                <label class="fld" for="c-phone">Телефон<input id="c-phone" class="inp" type="tel" autocomplete="tel" placeholder="+996"></label>
+                <label class="fld" for="c-mail" style="grid-column: 1 / -1">Email для чека<input id="c-mail" class="inp" type="email" autocomplete="email"></label>
+              </div>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 22px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 500">02 — Доставка</h2><button class="lk u" onClick="{{goDelivery}}" style="font-size: 12px; color: #8C8C8C">Условия доставки</button></div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <sc-for list="{{deliv}}" as="o" hint-placeholder-count="3">
+                  <button class="{{o.cls}}" onClick="{{o.pick}}"><span class="dot"><i></i></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>{{o.t}}</span><span style="font-size: 12px; color: #8C8C8C">{{o.s}}</span></span><span>{{o.p}}</span></button>
+                </sc-for>
+              </div>
+              <sc-if value="{{needAddr}}" hint-placeholder-val="{{ true }}">
+                <div class="g2 drop" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px">
+                  <label class="fld" for="a-city">Город<input id="a-city" class="inp" autocomplete="address-level2"></label>
+                  <label class="fld" for="a-street">Улица и дом<input id="a-street" class="inp" autocomplete="street-address"></label>
+                  <label class="fld" for="a-flat">Квартира / офис<input id="a-flat" class="inp"></label>
+                  <label class="fld" for="a-note">Комментарий курьеру<input id="a-note" class="inp"></label>
+                </div>
+              </sc-if>
+              <sc-if value="{{pickup}}" hint-placeholder-val="{{ false }}">
+                <div class="drop panel" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span>Бутик MOSSS</span><span class="txt">{{shop.addr}} · {{shop.hours}}</span></div>
+              </sc-if>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 22px">
+              <h2 style="margin: 0; font-size: 14px; font-weight: 500">03 — Оплата</h2>
+              <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{pay}}" as="o" hint-placeholder-count="2">
+                  <button class="{{o.cls}}" onClick="{{o.pick}}"><span class="dot"><i></i></span><span style="display: flex; flex-direction: column; gap: 2px"><span>{{o.t}}</span><span style="font-size: 12px; color: #8C8C8C">{{o.s}}</span></span></button>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+          <aside class="sticky panel" style="position: sticky; top: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; font-size: 12px">
+            <span style="font-weight: 500">Ваш заказ [{{cartLabel}}]</span>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{cartItems}}" as="it" hint-placeholder-count="2">
+                <div style="display: flex; gap: 14px; align-items: center">
+                  <div style="position: relative; width: 56px; aspect-ratio: 4 / 5; overflow: hidden; background: #E6E6E6; flex: none"><img src="{{it.img}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></div>
+                  <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>{{it.name}}</span><span style="color: #8C8C8C">{{it.size}} · {{it.qty}} шт.</span></div>
+                  <span>{{it.lineTotal}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #DADADA">
+              <div style="display: flex; justify-content: space-between"><span>Товары</span><span>{{subtotal}}</span></div>
+              <div style="display: flex; justify-content: space-between"><span>Доставка</span><span>{{delivPrice}}</span></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid #DADADA; font-size: 14px"><span>Итого</span><span style="font-size: 18px">{{total}}</span></div>
+            <button class="btn btn-dark" onClick="{{placeOrder}}">{{cta}}</button>
+            <span class="cap" style="font-size: 12px; color: #8C8C8C; line-height: 1.5">Нажимая кнопку, вы соглашаетесь с условиями оферты и политикой конфиденциальности</span>
+          </aside>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ЗАКАЗ ПРИНЯТ -->
+    <sc-if value="{{isSuccess}}" hint-placeholder-val="{{ false }}">
+      <div class="screen split m" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 600px">
+        <div class="ph" style="min-height: 360px; cursor: default"><img src="img/r_64030.jpg" alt="" style="object-position: 50% 30%"></div>
+        <div class="wrap" style="padding: 64px 48px; display: flex; flex-direction: column; justify-content: center; gap: 20px">
+          <svg width="56" height="56" viewBox="0 0 72 72" fill="none" stroke="#000000" stroke-width="1.2" role="img" aria-label="Готово"><circle class="ring" cx="36" cy="36" r="32"></circle><path class="tickp" d="M24 37l8 8 16-17" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span style="font-size: 12px; color: #8C8C8C">Заказ № {{orderNo}}</span>
+          <h1 class="st" style="font-size: 24px">Спасибо!<span class="i">Заказ оформлен</span></h1>
+          <p class="txt" style="margin: 0; max-width: 400px">Мы отправили подтверждение на почту и свяжемся с вами, чтобы согласовать доставку.</p>
+          <div style="display: flex; justify-content: space-between; max-width: 400px; padding: 16px 0; border-top: 1px solid #E6E6E6; border-bottom: 1px solid #E6E6E6; font-size: 13px"><span style="color: #8C8C8C">Сумма</span><span>{{orderTotal}}</span></div>
+          <div style="display: flex; gap: 28px; flex-wrap: wrap; font-size: 13px"><button class="lk u" onClick="{{goHome}}">На главную</button><button class="lk u" onClick="{{goNew}}">Смотреть новинки</button></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ПОСТОЯННЫМ КЛИЕНТАМ -->
+    <sc-if value="{{isLoyalty}}" hint-placeholder-val="{{ false }}">
+      <div class="screen m">
+        <section class="split" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+          <div class="wrap" style="padding: 72px 48px; display: flex; flex-direction: column; justify-content: center; gap: 20px">
+            <span style="font-size: 12px; color: #8C8C8C">Постоянным клиентам</span>
+            <h1 class="st" style="font-size: 28px">Клуб<span class="i">MOSSS</span></h1>
+            <p class="txt" style="margin: 0; max-width: 420px">Чем больше покупок — тем выше скидка. Плюс ранний доступ к новым дропам и закрытые распродажи для участников.</p>
+            <sc-if value="{{notJoined}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: flex-end; gap: 20px; max-width: 440px; margin-top: 8px">
+                <label class="fld" for="club-phone" style="flex: 1">Телефон<input id="club-phone" class="inp" type="tel" placeholder="+996 ___ ___ ___"></label>
+                <button class="btn btn-dark" onClick="{{join}}" style="height: 44px">Вступить</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{joined}}" hint-placeholder-val="{{ false }}"><div class="drop panel" style="padding: 16px 20px; max-width: 440px; font-size: 12px">✓ Готово! Карта клуба привязана к номеру — скидка 5% уже действует.</div></sc-if>
+          </div>
+          <div class="ph" style="min-height: 460px; cursor: default"><img src="img/r_64080.jpg" alt="" style="object-position: 50% 30%"></div>
+        </section>
+        <section class="wrap sec" style="margin-top: 96px">
+          <h2 class="st pad-l" style="padding-left: 120px; margin-bottom: 32px; font-size: 18px">Три уровня</h2>
+          <div class="g2" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+            <sc-for list="{{tiers}}" as="t" hint-placeholder-count="3">
+              <div class="tier rv"><span style="font-size: 11px; color: #8C8C8C">{{t.level}}</span><span style="font-size: 48px; line-height: 1">{{t.pct}}</span><span style="font-size: 13px">{{t.name}}</span><span class="txt">{{t.cond}}</span></div>
+            </sc-for>
+          </div>
+        </section>
+        <section class="wrap sec" style="margin-top: 72px">
+          <div class="g4" style="padding-top: 32px; border-top: 1px solid #E6E6E6">
+            <sc-for list="{{perks}}" as="k" hint-placeholder-count="4">
+              <div class="rv" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; color: #A6A6A6">{{k.n}}</span><span style="font-size: 13px">{{k.t}}</span><span class="txt">{{k.s}}</span></div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- ДОСТАВКА И ОПЛАТА -->
+    <sc-if value="{{isDelivery}}" hint-placeholder-val="{{ false }}">
+      <div class="screen m">
+        <!-- обложка -->
+        <section class="dv-hero">
+          <img class="hero-img" src="img/r_64082.jpg" alt="" style="object-position: 50% 45%">
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.05) 60%)"></div>
+          <div class="wrap dv-hero-t">
+            <span class="dv-eb fade">Бишкек · Кыргызстан · Самовывоз</span>
+            <h1 class="dv-h1 fade fade2">Доставка<br>и оплата</h1>
+            <p class="fade fade3">Привезём по Бишкеку, отправим в любой город страны или подготовим заказ в бутике — выбирайте, как удобнее.</p>
+          </div>
+        </section>
+
+        <!-- способы доставки -->
+        <section class="wrap" style="margin-top: 56px">
+          <div class="dv-cards">
+            <sc-for list="{{delivRows}}" as="d" hint-placeholder-count="3">
+              <article class="dv-card rv">
+                <div class="ph dv-img"><img src="{{d.img}}" alt="" loading="lazy" style="object-position: {{d.pos}}"><span class="dv-when">{{d.when}}</span></div>
+                <div class="dv-body">
+                  <span class="dv-t">{{d.t}}</span>
+                  <span class="dv-price">{{d.big}}<small>{{d.unit}}</small></span>
+                  <span class="txt" style="font-size: 14px">{{d.note}}</span>
+                </div>
+              </article>
+            </sc-for>
+          </div>
+        </section>
+
+        <!-- бесплатная доставка -->
+        <div class="dv-free" aria-label="Бесплатная доставка по Бишкеку от [СУММА] сом">
+          <div class="dv-free-in" aria-hidden="true">
+            <sc-for list="{{tick}}" as="t" hint-placeholder-count="8"><span>Бесплатная доставка по Бишкеку от [СУММА] сом</span><b>✦</b></sc-for>
+          </div>
+        </div>
+
+        <!-- как это работает -->
+        <section class="wrap sec" style="margin-top: 96px">
+          <h2 class="h2" style="margin-bottom: 40px">Как это работает</h2>
+          <ol class="dv-steps">
+            <li class="rv"><span class="dv-n">1</span><span class="dv-st">Оформляете заказ</span><span class="txt">На сайте — выбираете размер, доставку и оплату.</span></li>
+            <li class="rv"><span class="dv-n">2</span><span class="dv-st">Подтверждаем в WhatsApp</span><span class="txt">Сотрудник напишет, уточнит размер и время.</span></li>
+            <li class="rv"><span class="dv-n">3</span><span class="dv-st">Привозим или готовим</span><span class="txt">Курьер едет к вам, а для самовывоза — заказ ждёт в бутике.</span></li>
+            <li class="rv"><span class="dv-n">4</span><span class="dv-st">Примеряете и забираете</span><span class="txt">Можно примерить перед оплатой — при курьере и в бутике.</span></li>
+          </ol>
+        </section>
+
+        <!-- бутик -->
+        <section class="sec dv-shop" style="margin-top: 96px">
+          <div class="ph unveil dv-shop-img"><img src="img/r_64047.jpg" alt="" loading="lazy" style="object-position: 50% 40%"></div>
+          <div class="dv-shop-t">
+            <span class="dv-eb" style="color: #8C8C8C">Самовывоз — бесплатно</span>
+            <div class="dv-addr"><span>ТЦ BOOM</span><span>3-й этаж</span><span>Бутик С24</span></div>
+            <span class="txt">Бишкек. {{shop.hours}}. Напишем в WhatsApp, когда заказ будет готов — можно примерить на месте.</span>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px">
+              <a class="btn btn-dark" href="{{shop.map}}" target="_blank" rel="noopener">Открыть в 2ГИС</a>
+              <a class="btn btn-line wa" href="{{waHelp}}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" stroke-linejoin="round"></path><path d="M9 8.6c.2-.5.6-.6 1-.6l.6 1.5-.6.8c.5 1 1.3 1.8 2.4 2.4l.8-.6 1.5.6c0 .4-.1.8-.6 1-.9.5-2.6.2-4.2-1.4S8.5 9.5 9 8.6z" fill="currentColor" stroke="none"></path></svg> WhatsApp</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- оплата и возврат -->
+        <section class="wrap sec" style="margin-top: 96px">
+          <h2 class="h2" style="margin-bottom: 32px">Оплата</h2>
+          <div class="dv-pay">
+            <div class="dv-pcard rv">
+              <svg width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="#000" stroke-width="1.2" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="3"></rect><path d="M1 8h38M6 20h10"></path></svg>
+              <span class="dv-st">Картой онлайн</span>
+              <span class="txt">При оформлении заказа на сайте.</span>
+              <div class="dv-chips"><span>Visa</span><span>Mastercard</span><span>Элкарт</span></div>
+            </div>
+            <div class="dv-pcard rv">
+              <svg width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="#000" stroke-width="1.2" aria-hidden="true"><rect x="1" y="5" width="38" height="18" rx="2"></rect><circle cx="20" cy="14" r="4.5"></circle><path d="M6 10v8M34 10v8"></path></svg>
+              <span class="dv-st">При получении</span>
+              <span class="txt">Наличными или картой — курьеру или в бутике.</span>
+              <div class="dv-chips"><span>Наличные</span><span>Карта</span></div>
+            </div>
+            <div class="dv-pcard dv-ret rv">
+              <svg width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="#fff" stroke-width="1.2" aria-hidden="true"><path d="M8 9h20a8 8 0 0 1 0 16H14"></path><path d="M13 4L8 9l5 5"></path></svg>
+              <span class="dv-st">Обмен и возврат</span>
+              <span class="txt" style="color: #CFCFCF">Сохраните чек и первоначальный вид товара — бирки и упаковку.</span>
+              <button class="lk ul2" onClick="{{goReturn}}" style="color: #fff; align-self: flex-start">Подробнее о возврате</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- О БРЕНДЕ -->
+    <sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
+      <div class="screen m">
+        <section style="position: relative; overflow: hidden; height: 72vh; min-height: 440px; max-height: 760px; color: #FFFFFF">
+          <img class="hero-img" src="img/r_64079.jpg" alt="" style="object-position: 50% 40%; filter: grayscale(.25)">
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.4), rgba(0,0,0,0) 60%)"></div>
+          <h1 class="st hero-t fade" style="position: absolute; left: 10%; top: 46%">О бренде<span class="i">MOSSS</span></h1>
+        </section>
+        <section class="wrap sec split" style="margin-top: 96px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px">
+          <h2 class="st rv pad-l" style="padding-left: 56px">Вещи, в которых<span class="i">живут, а не позируют</span></h2>
+          <div style="display: flex; flex-direction: column; gap: 16px; max-width: 520px">
+            <p class="txt rv" style="margin: 0">[ИСТОРИЯ БРЕНДА: когда и кем основан, с чего начинался.] MOSSS делает худи, свитшоты, штаны и базовые вещи для девушек и парней в одной спокойной палитре.</p>
+            <p class="txt rv" style="margin: 0">Плотный футер, свободный крой и аккуратные детали — одежда, которую легко сочетать и не хочется снимать.</p>
+          </div>
+        </section>
+        <section class="wrap sec" style="margin-top: 96px">
+          <div class="ig" style="padding: 0 32px">
+            <span class="ph unveil" style="grid-row: span 2; cursor: default"><img src="img/r_64024.jpg" alt="" loading="lazy"></span>
+            <sc-for list="{{aboutImgs}}" as="s" hint-placeholder-count="6"><span class="ph rv" style="aspect-ratio: 4 / 5; cursor: default"><img src="{{s}}" alt="" loading="lazy"></span></sc-for>
+          </div>
+        </section>
+        <section class="wrap sec" style="margin-top: 96px">
+          <div class="g2" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding-top: 32px; border-top: 1px solid #E6E6E6">
+            <sc-for list="{{values}}" as="v" hint-placeholder-count="3">
+              <div class="rv" style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 12px; color: #A6A6A6">{{v.n}}</span><span style="font-size: 14px">{{v.t}}</span><span class="txt">{{v.s}}</span></div>
+            </sc-for>
+          </div>
+          <div style="margin-top: 56px; display: flex; gap: 28px; flex-wrap: wrap; font-size: 13px"><button class="lk u" onClick="{{goW}}">Женщинам</button><button class="lk u" onClick="{{goM}}">Мужчинам</button></div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- ПОМОЩЬ: вопросы и ответы -->
+    <sc-if value="{{isHelp}}" hint-placeholder-val="{{ false }}">
+      <div class="screen wrap m" style="padding-top: 40px">
+        <h1 class="big">Помощь</h1>
+        <p class="txt" style="margin: 12px 0 0; max-width: 560px">Ответы на частые вопросы. Не нашли ответ — напишите нам в WhatsApp, сотрудник ответит в часы работы бутика.</p>
+        <div class="split" style="margin-top: 40px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 56px; align-items: start">
+          <div style="border-bottom: 1px solid #E6E6E6">
+            <sc-for list="{{help}}" as="h" hint-placeholder-count="6">
+              <div>
+                <button class="acc hq" onClick="{{h.toggle}}" aria-expanded="{{h.open}}"><span>{{h.q}}</span><span>{{h.sign}}</span></button>
+                <sc-if value="{{h.open}}" hint-placeholder-val="{{ false }}">
+                  <div class="drop hans">
+                    <sc-for list="{{h.lines}}" as="l" hint-placeholder-count="3"><p class="txt" style="margin: 0">{{l}}</p></sc-for>
+                    <sc-if value="{{h.hasLink}}" hint-placeholder-val="{{ false }}"><button class="lk ul2" onClick="{{h.go}}" style="align-self: flex-start">{{h.link}}</button></sc-if>
+                    <sc-if value="{{h.hasWa}}" hint-placeholder-val="{{ false }}"><a class="btn btn-line wa" href="{{waHelp}}" target="_blank" rel="noopener" style="align-self: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" stroke-linejoin="round"></path><path d="M9 8.6c.2-.5.6-.6 1-.6l.6 1.5-.6.8c.5 1 1.3 1.8 2.4 2.4l.8-.6 1.5.6c0 .4-.1.8-.6 1-.9.5-2.6.2-4.2-1.4S8.5 9.5 9 8.6z" fill="currentColor" stroke="none"></path></svg> Написать в WhatsApp</a></sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <aside class="sticky panel" style="position: sticky; top: 120px; padding: 28px; display: flex; flex-direction: column; gap: 14px; font-size: 13px">
+            <span style="font-weight: 500">Связаться с сотрудником</span>
+            <span class="txt">Поможем с заказом, размером, наличием и возвратом.</span>
+            <a class="btn btn-dark wa" href="{{waHelp}}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" stroke-linejoin="round"></path><path d="M9 8.6c.2-.5.6-.6 1-.6l.6 1.5-.6.8c.5 1 1.3 1.8 2.4 2.4l.8-.6 1.5.6c0 .4-.1.8-.6 1-.9.5-2.6.2-4.2-1.4S8.5 9.5 9 8.6z" fill="currentColor" stroke="none"></path></svg> Написать в WhatsApp</a>
+            <span style="color: #8C8C8C">{{shop.waShow}}</span>
+            <span class="txt" style="padding-top: 14px; border-top: 1px solid #DADADA">{{shop.addr}}<br>{{shop.hours}}</span>
+          </aside>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- КОНТАКТЫ -->
+    <sc-if value="{{isContacts}}" hint-placeholder-val="{{ false }}">
+      <div class="screen wrap m" style="padding-top: 40px">
+        <h1 class="big">Контакты</h1>
+        <div class="split" style="margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start">
+          <div class="ph unveil" style="aspect-ratio: 4 / 3; cursor: default"><img src="img/r_64047.jpg" alt="" style="object-position: 50% 40%"></div>
+          <div style="display: flex; flex-direction: column; gap: 28px; font-size: 14px">
+            <div class="cblock"><span class="clab">Адрес магазина</span><span style="font-size: 18px; line-height: 1.35">📍 {{shop.addr}}</span><a class="lk ul2" href="{{shop.map}}" target="_blank" rel="noopener">Открыть в 2ГИС</a></div>
+            <div class="cblock"><span class="clab">График работы</span><span>{{shop.hours}}</span></div>
+            <div class="cblock"><span class="clab">WhatsApp</span><span>{{shop.waShow}}</span><a class="btn btn-dark wa" href="{{waHelp}}" target="_blank" rel="noopener" style="align-self: flex-start; margin-top: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" stroke-linejoin="round"></path><path d="M9 8.6c.2-.5.6-.6 1-.6l.6 1.5-.6.8c.5 1 1.3 1.8 2.4 2.4l.8-.6 1.5.6c0 .4-.1.8-.6 1-.9.5-2.6.2-4.2-1.4S8.5 9.5 9 8.6z" fill="currentColor" stroke="none"></path></svg> Написать в WhatsApp</a></div>
+            <div class="cblock"><span class="clab">Соцсети</span>
+              <div style="display: flex; gap: 20px; flex-wrap: wrap">
+                <a class="lk ul2" href="{{shop.ig}}" target="_blank" rel="noopener">Instagram</a>
+                <span class="ul2" style="color: #8C8C8C">TikTok [ссылка]</span>
+                <span class="ul2" style="color: #8C8C8C">Telegram [ссылка]</span>
+              </div>
+            </div>
+            <button class="lk ul2" onClick="{{goHelp}}" style="align-self: flex-start">Вопросы и ответы</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- МОБИЛЬНОЕ МЕНЮ -->
+    <sc-if value="{{isMenu}}" hint-placeholder-val="{{ false }}">
+      <div class="screen wrap" style="padding-top: 20px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; gap: 28px; margin-bottom: 12px">
+          <button class="{{mTabW}}" onClick="{{mtabW}}">Женщинам</button>
+          <button class="{{mTabM}}" onClick="{{mtabM}}">Мужчинам</button>
+        </div>
+        <sc-for list="{{mmenu.top}}" as="x" hint-placeholder-count="3"><button class="{{x.cls}}" onClick="{{x.go}}">{{x.label}}</button></sc-for>
+        <span class="mega-sp" aria-hidden="true"></span>
+        <sc-for list="{{mmenu.cats}}" as="x" hint-placeholder-count="7"><button class="{{x.cls}}" onClick="{{x.go}}">{{x.label}}</button></sc-for>
+        <span class="mega-sp" aria-hidden="true"></span>
+        <sc-for list="{{navRest}}" as="n" hint-placeholder-count="4"><button class="mega-l mega-g" onClick="{{n.go}}">{{n.label}}</button></sc-for>
+        <button class="mega-l mega-g" onClick="{{goFav}}">Избранное ({{favCount}})</button>
+        <div class="mcontacts"><span style="color: #8C8C8C; font-size: 12px; text-transform: uppercase">Бутик MOSSS</span><span>📍 {{shop.addr}}</span><span>{{shop.hours}}</span><a class="btn btn-dark wa" href="{{waHelp}}" target="_blank" rel="noopener" style="margin-top: 8px; width: 100%">Написать в WhatsApp</a></div>
+      </div>
+    </sc-if>
+  </main>
+
+  <footer class="ft">
+    <div class="ft-in">
+      <section class="ft-top">
+        <div class="ft-head">
+          <span class="ft-lab">Рассылка MOSSS</span>
+          <h2 class="ft-h">Новые дропы — первыми.<br><span>−10% на первый заказ.</span></h2>
+        </div>
+        <div class="ft-form">
+          <sc-if value="{{notSub}}" hint-placeholder-val="{{ true }}">
+            <label for="mail" class="ft-lab">Ваш email</label>
+            <div class="ft-field">
+              <input id="mail" type="email" placeholder="name@mail.com" autocomplete="email">
+              <button class="ft-go" onClick="{{subscribe}}">Подписаться <span aria-hidden="true">→</span></button>
+            </div>
+            <span class="ft-note">Без спама — только новые коллекции и закрытые распродажи.</span>
+          </sc-if>
+          <sc-if value="{{sub}}" hint-placeholder-val="{{ false }}">
+            <div class="ft-done drop"><span class="ft-check">✓</span><span>Готово! Промокод на −10% придёт на почту.</span></div>
+          </sc-if>
+        </div>
+      </section>
+
+      <section class="ft-grid">
+        <div class="ft-col ft-shop">
+          <span class="ft-lab">Бутик</span>
+          <span class="ft-addr">ТЦ BOOM, 3-й этаж,<br>бутик С24 · Бишкек</span>
+          <span class="ft-muted">{{shop.hours}}</span>
+          <div class="ft-btns">
+            <a class="ft-pill ft-pill-w" href="{{waHelp}}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="ft-pill" href="{{shop.map}}" target="_blank" rel="noopener">2ГИС ↗</a>
+          </div>
+        </div>
+        <div class="ft-col">
+          <span class="ft-lab">Каталог</span>
+          <button class="ft-a" onClick="{{goNew}}">Новинки</button>
+          <button class="ft-a" onClick="{{goBest}}">Бестселлеры</button>
+          <button class="ft-a" onClick="{{goW}}">Женщинам</button>
+          <button class="ft-a" onClick="{{goM}}">Мужчинам</button>
+          <button class="ft-a" onClick="{{goSale}}">Акции</button>
+        </div>
+        <div class="ft-col">
+          <span class="ft-lab">Покупателям</span>
+          <button class="ft-a" onClick="{{goDelivery}}">Доставка и оплата</button>
+          <button class="ft-a" onClick="{{goReturn}}">Обмен и возврат</button>
+          <button class="ft-a" onClick="{{goHelp}}">Помощь</button>
+          <button class="ft-a" onClick="{{goLoyalty}}">Клуб MOSSS</button>
+          <button class="ft-a" onClick="{{goAbout}}">О бренде</button>
+          <button class="ft-a" onClick="{{goContacts}}">Контакты</button>
+        </div>
+        <div class="ft-col">
+          <span class="ft-lab">Мы в соцсетях</span>
+          <a class="ft-a" href="{{shop.ig}}" target="_blank" rel="noopener">Instagram ↗</a>
+          <span class="ft-a ft-off">TikTok · скоро</span>
+          <span class="ft-a ft-off">Telegram · скоро</span>
+          <span class="ft-muted" style="margin-top: 10px">@mossss.lover</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="ft-logo" aria-hidden="true"><img src="img/logo-gray.png" alt=""></div>
+
+    <div class="ft-in ft-bottom">
+      <span>© 2026 MOSSS</span>
+      <span>Политика конфиденциальности · Оферта</span>
+      <span>Кыргызстан · сом</span>
+    </div>
+  </footer>
+</div>
+</template>
+
+<script src="js/preact.umd.js"></script>
+<script src="js/dc-runtime.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

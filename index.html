@@ -659,9 +659,9 @@
         </section>
 
         <!-- бесплатная доставка -->
-        <div class="dv-free" aria-label="Бесплатная доставка по Бишкеку от [СУММА] сом">
+        <div class="dv-free" aria-label="Доставка по всему Кыргызстану — 350 сом">
           <div class="dv-free-in" aria-hidden="true">
-            <sc-for list="{{tick}}" as="t" hint-placeholder-count="8"><span>Бесплатная доставка по Бишкеку от [СУММА] сом</span><b>✦</b></sc-for>
+            <sc-for list="{{tick}}" as="t" hint-placeholder-count="8"><span>Доставка по всему Кыргызстану — 350 сом</span><b>✦</b></sc-for>
           </div>
         </div>
 
@@ -671,8 +671,8 @@
           <ol class="dv-steps">
             <li class="rv"><span class="dv-n">1</span><span class="dv-st">Оформляете заказ</span><span class="txt">На сайте — выбираете размер, доставку и оплату.</span></li>
             <li class="rv"><span class="dv-n">2</span><span class="dv-st">Подтверждаем в WhatsApp</span><span class="txt">Сотрудник напишет, уточнит размер и время.</span></li>
-            <li class="rv"><span class="dv-n">3</span><span class="dv-st">Привозим или готовим</span><span class="txt">Курьер едет к вам, а для самовывоза — заказ ждёт в бутике.</span></li>
-            <li class="rv"><span class="dv-n">4</span><span class="dv-st">Примеряете и забираете</span><span class="txt">Можно примерить перед оплатой — при курьере и в бутике.</span></li>
+            <li class="rv"><span class="dv-n">3</span><span class="dv-st">Привозим или готовим</span><span class="txt">По Бишкеку везёт Яндекс, в регионы — «Ылдам Express», а для самовывоза заказ ждёт в бутике.</span></li>
+            <li class="rv"><span class="dv-n">4</span><span class="dv-st">Получаете заказ</span><span class="txt">В бутике можно примерить вещь перед оплатой.</span></li>
           </ol>
         </section>
 
@@ -709,7 +709,7 @@
             <div class="dv-pcard dv-ret rv">
               <svg width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="#fff" stroke-width="1.2" aria-hidden="true"><path d="M8 9h20a8 8 0 0 1 0 16H14"></path><path d="M13 4L8 9l5 5"></path></svg>
               <span class="dv-st">Обмен и возврат</span>
-              <span class="txt" style="color: #CFCFCF">Сохраните чек и первоначальный вид товара — бирки и упаковку.</span>
+              <span class="txt" style="color: #CFCFCF">Только в бутике, в течение одного дня после покупки. Сохраните чек и бирки.</span>
               <button class="lk ul2" onClick="{{goReturn}}" style="color: #fff; align-self: flex-start">Подробнее о возврате</button>
             </div>
           </div>
@@ -793,8 +793,8 @@
             <div class="cblock"><span class="clab">Соцсети</span>
               <div style="display: flex; gap: 20px; flex-wrap: wrap">
                 <a class="lk ul2" href="{{shop.ig}}" target="_blank" rel="noopener">Instagram</a>
-                <span class="ul2" style="color: #8C8C8C">TikTok [ссылка]</span>
-                <span class="ul2" style="color: #8C8C8C">Telegram [ссылка]</span>
+                <a class="lk ul2" href="{{shop.tt}}" target="_blank" rel="noopener">TikTok</a>
+                <a class="lk ul2" href="{{shop.tg}}" target="_blank" rel="noopener">Telegram</a>
               </div>
             </div>
             <button class="lk ul2" onClick="{{goHelp}}" style="align-self: flex-start">Вопросы и ответы</button>
@@ -873,8 +873,8 @@
         <div class="ft-col">
           <span class="ft-lab">Мы в соцсетях</span>
           <a class="ft-a" href="{{shop.ig}}" target="_blank" rel="noopener">Instagram ↗</a>
-          <span class="ft-a ft-off">TikTok · скоро</span>
-          <span class="ft-a ft-off">Telegram · скоро</span>
+          <a class="ft-a" href="{{shop.tt}}" target="_blank" rel="noopener">TikTok ↗</a>
+          <a class="ft-a" href="{{shop.tg}}" target="_blank" rel="noopener">Telegram ↗</a>
           <span class="ft-muted" style="margin-top: 10px">@mossss.lover</span>
         </div>
       </section>

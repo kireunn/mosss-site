@@ -163,10 +163,11 @@ class Component extends DCLogic {
       st.prices.map((i) => ({ label: PRICES[i][0], remove: () => upd({ prices: st.prices.filter((x) => x !== i) }) })));
     const shown = Math.min(st.shown, list.length);
     const TITLES = { soon: 'Скоро в наличии', new: 'Новинки', best: 'Бестселлеры', sale: 'Акции', fav: 'Избранное', search: 'Поиск: «' + st.q.trim() + '»' };
-    const NOTES = { soon: 'Новые модели, которые скоро появятся в продаже. Нажмите «Узнать о поступлении» — напишем в WhatsApp.', new: 'Вещи, которые только что приехали.', best: 'То, что выбирают чаще всего.', sale: 'Скидки до ' + maxOff + '% — пока есть размеры.', fav: 'Нажмите на сердечко у товара, чтобы сохранить его здесь.' };
+    const NOTES = { soon: 'Новые модели, которые скоро появятся в продаже. Нажмите «Узнать о поступлении» — напишем в WhatsApp.', new: 'Вещи, которые только что приехали.', best: 'То, что выбирают чаще всего.', sale: 'На данный момент акций нет. Следите за обновлениями.', fav: 'Нажмите на сердечко у товара, чтобы сохранить его здесь.' };
     const resetF = () => upd({ cats: [], sizes: [], colors: [], prices: [], flag: null });
     let emptyTitle = 'Ничего не нашлось', emptyText = 'Попробуйте убрать часть фильтров', emptyBtn = 'Сбросить фильтры', emptyGo = resetF;
     if (base.length === 0 && mode === 'fav') { emptyTitle = 'В избранном пусто'; emptyText = 'Отмечайте понравившиеся вещи сердечком'; emptyBtn = 'Смотреть новинки'; emptyGo = catalog('new'); }
+    if (base.length === 0 && mode === 'sale') { emptyTitle = 'На данный момент акций нет'; emptyText = 'Следите за обновлениями'; emptyBtn = 'Смотреть новинки'; emptyGo = catalog('new'); }
     if (base.length === 0 && mode === 'search') { emptyTitle = 'По запросу ничего'; emptyText = 'Попробуйте «худи», «штаны» или «лонгслив»'; emptyBtn = 'Смотреть новинки'; emptyGo = catalog('new'); }
 
     // ---------- Товар ----------
@@ -209,9 +210,11 @@ class Component extends DCLogic {
     const D = [
       { t: 'По Бишкеку — Яндекс Доставка', s: 'Стоимость зависит от адреса, рассчитаем и напишем', price: null },
       { t: 'Самовывоз — ТЦ BOOM, бутик С24', s: 'В день заказа, в часы работы бутика', price: 0 },
-      { t: 'По Кыргызстану — «Ылдам Express»', s: 'Отправим в любой город страны', price: 350 }
+      { t: 'По Кыргызстану — «Ылдам Express»', s: 'Отправим в любой город страны', price: 350 },
+      { t: 'По странам СНГ — СДЭК', s: 'Стоимость по тарифу СДЭК, рассчитаем и напишем', price: null }
     ];
-    const PAY = [{ t: 'Картой онлайн', s: 'Visa, Mastercard, Элкарт' }, { t: 'При получении', s: 'Наличными или картой' }];
+    const PAY = [{ t: 'Картой онлайн', s: 'Visa, Mastercard, Элкарт' }, { t: 'В бутике', s: 'Наличными или картой при самовывозе' }];
+    const payIdx = st.deliv === 1 ? st.pay : 0;  // заказы с доставкой — только после оплаты
     const dp = D[st.deliv].price || 0;
     const dTxt = (o) => o.price === null ? 'Рассчитаем' : (o.price ? fmt(o.price) : 'Бесплатно');
 
@@ -241,7 +244,7 @@ class Component extends DCLogic {
     };
     const HELP = [
       { q: 'Как оформить заказ', lines: ['1. Выберите модель, цвет и размер и нажмите «В корзину».', '2. Откройте корзину и нажмите «Оформить заказ».', '3. Укажите имя, телефон и способ доставки.', '4. Выберите способ оплаты и подтвердите заказ. Мы напишем вам, чтобы подтвердить детали.'] },
-      { q: 'Как оплатить заказ', lines: ['Картой онлайн — Visa, Mastercard и Элкарт — при оформлении заказа на сайте.', 'При получении — наличными или картой курьеру, либо в бутике при самовывозе.'] },
+      { q: 'Как оплатить заказ', lines: ['Картой онлайн — Visa, Mastercard и Элкарт — при оформлении заказа на сайте.', 'Заказы с доставкой отправляем только после оплаты. Оплаты наличными при получении нет.', 'При самовывозе можно оплатить в бутике — наличными или картой.'] },
       { q: 'Сколько стоит доставка', lines: D.map((o) => o.t + ' — ' + dTxt(o).toLowerCase() + '. ' + o.s + '.'), link: 'Все условия доставки', go: go({ screen: 'delivery' }) },
       { q: 'Как узнать о наличии и подобрать размер', lines: ['В карточке товара видны размеры в наличии — недоступные размеры зачёркнуты.', 'Таблица размеров: [ТАБЛИЦА РАЗМЕРОВ].', 'Сомневаетесь с размером? Напишите нам свой рост и привычный размер — сотрудник подскажет и проверит наличие.'], wa: true },
       { q: 'Как оформить возврат', lines: ['Возврат и обмен — только офлайн, в бутике MOSSS: ТЦ BOOM, 3-й этаж, бутик С24.', 'Прийти можно в течение одного дня после покупки.', 'Сохраните чек и первоначальный вид вещи: бирки, упаковку, без следов носки.', 'Остались вопросы — напишите нам в WhatsApp.'], wa: true },
@@ -339,10 +342,10 @@ class Component extends DCLogic {
       cartLabel: cartCount + ' ' + plural(cartCount, 'товар', 'товара', 'товаров'),
       subtotal: fmt(sub), saving: fmt(saving), hasSaving: saving > 0,
       deliv: D.map((o, i) => ({ ...o, p: dTxt(o), cls: i === st.deliv ? 'rcard rcard-on' : 'rcard', pick: () => this.setState({ deliv: i }) })),
-      pay: PAY.map((o, i) => ({ ...o, cls: i === st.pay ? 'rcard rcard-on' : 'rcard', pick: () => this.setState({ pay: i }) })),
+      pay: (st.deliv === 1 ? PAY : PAY.slice(0, 1)).map((o, i) => ({ ...o, cls: i === payIdx ? 'rcard rcard-on' : 'rcard', pick: () => this.setState({ pay: i }) })),
       needAddr: st.deliv !== 1, pickup: st.deliv === 1,
       delivPrice: dTxt(D[st.deliv]), total: fmt(sub + dp) + (D[st.deliv].price === null ? ' + доставка' : ''),
-      cta: st.pay === 0 ? 'Оплатить ' + fmt(sub + dp) : 'Подтвердить заказ',
+      cta: payIdx === 0 ? 'Оплатить ' + fmt(sub + dp) : 'Подтвердить заказ',
       placeOrder: () => { if (!st.cart.length) return; this.setState({ screen: 'success', orderNo: 'MS-' + (10421 + st.v), orderTotal: fmt(sub + dp), cart: [] }); scrollTop(); },
       orderNo: st.orderNo, orderTotal: st.orderTotal,
       notJoined: !st.joined, joined: st.joined, join: () => this.setState({ joined: true }),

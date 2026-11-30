@@ -70,13 +70,15 @@ class Component extends DCLogic {
     const PRODUCTS = [
       { id: 1, g: 'u', name: 'Wings Hoodie', price: 3200, cat: HU, colors: ['Синий', 'Серый'], sizes: ['Стандарт'], comp: '80% хлопок, 20% полиэстер', desc: 'Кроп-худи с объёмным капюшоном и крыльями из пайеток.', kaspi: 'KSPI/EC93BZjfbJUvvDr', photos: [63992, 63993, 63994, 63995, 63996, 63997], isNew: 1, best: 1 },
       { id: 2, g: 'w', name: 'Military Zip Hoodie', price: 3000, cat: HU, colors: ['Хаки'], sizes: ['Стандарт'], comp: '100% хлопок', desc: 'Кроп-худи на молнии с необработанными краями и объёмным капюшоном в стиле милитари.', kaspi: 'KSPI/4ZUGVPiL4xYS6rY', photos: [63999, 63998, 64000, 64001, 64002] },
-      { id: 3, g: 'w', name: 'Forever Young Hoodie', price: 3000, cat: HU, colors: ['Чёрный', 'Серый'], sizes: ['Стандарт'], comp: '80% хлопок, 20% полиэстер', desc: 'Кроп-худи с объёмным капюшоном и маленькими вышитыми деталями в виде диско-шара и звезды.', kaspi: 'KSPI/FmgF9EqhC7p9iFt', photos: [64005, 64006, 64008, 64007, 64009, 64010], best: 1 },
+      { id: 3, g: 'w', name: 'Forever Young Hoodie', price: 3000, cat: HU, colors: ['Чёрный', 'Серый'], sizes: ['Стандарт'], comp: '80% хлопок, 20% полиэстер', desc: 'Кроп-худи с объёмным капюшоном и маленькими вышитыми деталями в виде диско-шара и звезды.', kaspi: 'KSPI/FmgF9EqhC7p9iFt', photos: [64005, 70003, 64006, 64008, 64007, 64009, 64010, 70004], best: 1 },
       { id: 4, g: 'u', name: 'Young and Free Sweatshirt', price: 2100, cat: HU, colors: ['Синий', 'Серый'], sizes: ['Стандарт'], comp: '100% хлопок', desc: 'Свитшот с вышивкой в леопардовом принте. Цена со скидкой.', kaspi: 'KSPI/2YwPfKrhtTwa5an', photos: [64015, 64012, 64011, 64013, 64014, 64016], best: 1 },
-      { id: 5, g: 'u', name: 'MOSSS Pants', price: 3200, cat: PA, colors: ['Серый'], sizes: ['S', 'M', 'L'], comp: '80% хлопок, 20% полиэстер', desc: 'Штаны свободного кроя с завязками. Длина — 110 см.', photos: [64020, 64018, 64019, 64021], best: 1 },
+      { id: 5, g: 'u', name: 'MOSSS Pants', price: 3200, cat: PA, colors: ['Серый'], sizes: ['S', 'M', 'L'], comp: '80% хлопок, 20% полиэстер', desc: 'Штаны свободного кроя с завязками. Длина — 110 см.', photos: [64020, 70001, 64018, 64019, 64021], best: 1 },
       { id: 6, g: 'u', name: 'Military Jacket', price: 4000, cat: JA, colors: ['Хаки'], sizes: ['Стандарт'], comp: '', desc: 'Демисезонная куртка без меха, с завязками.', photos: [64024, 64022, 64023, 64025, 64026, 64027] },
-      { id: 7, g: 'w', name: 'Fur Crop Jacket', price: 8000, cat: JA, colors: ['Розовый', 'Синий'], sizes: ['S', 'M', 'L'], comp: 'Наполнитель: 100% натуральный гусиный пух', desc: 'Кроп-куртка с наполнителем из натурального гусиного пуха.', photos: [64030, 64029, 64031, 64032, 64033, 64034, 64035], isNew: 1, best: 1 },
+      { id: 7, g: 'w', name: 'Fur Crop Jacket', price: 6000, cat: JA, colors: ['Розовый'], sizes: ['S', 'M', 'L'], comp: 'Наполнитель: 100% натуральный гусиный пух', desc: 'Кроп-куртка с наполнителем из натурального гусиного пуха.', photos: [64030, 64029, 64031, 64032], isNew: 1, best: 1 },
+      // синяя: цена 8000 осталась от старой карточки (Азема поправила только розовые) — уточнить
+      { id: 16, g: 'w', name: 'Fur Crop Jacket', price: 8000, cat: JA, colors: ['Синий'], sizes: ['S', 'M', 'L'], comp: 'Наполнитель: 100% натуральный гусиный пух', desc: 'Кроп-куртка с наполнителем из натурального гусиного пуха.', photos: [64033, 70006, 64034, 64035, 70005], isNew: 1 },
       { id: 8, g: 'w', name: 'Fur Jacket', price: 6500, cat: JA, colors: ['Розовый'], sizes: ['S', 'M', 'L'], comp: 'Наполнитель: натуральный пух', desc: 'Куртка с наполнителем из натурального пуха.', photos: [64038, 64037, 64039, 64040], isNew: 1 },
-      { id: 9, g: 'w', name: 'MOSSS Leo Crop Hoodie', price: 3000, cat: HU, colors: ['Серый'], sizes: ['Стандарт'], comp: '', desc: 'Кроп-худи с необработанными краями.', kaspi: 'KSPI/3hDRZ3NvqP9pbup', photos: [64045, 64042, 64043, 64044] },
+      { id: 9, g: 'w', name: 'MOSSS Leo Crop Hoodie', price: 3000, cat: HU, colors: ['Серый'], sizes: ['Стандарт'], comp: '', desc: 'Кроп-худи с необработанными краями.', kaspi: 'KSPI/3hDRZ3NvqP9pbup', photos: [64045, 70002, 64042, 64043, 64044] },
       { id: 10, g: 'w', name: 'Forever Young Long Sleeve', price: 2400, cat: TO, colors: ['Белый', 'Серый'], sizes: ['S', 'M'], comp: '', desc: 'Лонгслив кроп-силуэта с широкими рукавами.', photos: [64051, 64048, 64049, 64050, 64052, 64053, 64054, 64047, 64055], isNew: 1 },
       { id: 11, g: 'w', name: 'MOSSS Star T-Shirt', price: 1600, cat: TE, colors: ['Белый'], sizes: ['Стандарт'], comp: '', desc: 'Футболка облегающего силуэта с идеальной длиной.', kaspi: 'KSPI/EcYFLx7Y3yJU22x', photos: [64061, 64057, 64058, 64059, 64060], isNew: 1, best: 1 },
       { id: 12, g: 'w', name: 'Disco Star T-Shirt', price: 1600, cat: TE, colors: ['Белый'], sizes: ['Стандарт'], comp: '', desc: 'Футболка облегающего силуэта с идеальной длиной.', photos: [64064, 64062, 64063], isNew: 1 },
@@ -300,7 +302,7 @@ class Component extends DCLogic {
       edA: ed(1, 'img/r_63992.jpg'), edB: ed(7, 'img/r_64030.jpg'), edC: ed(4, 'img/r_64012.jpg', 'img/r_64011.jpg'), edD: ed(13, 'img/r_64066.jpg'), edE: ed(14, 'img/r_64069.jpg'),
       homeMen: [18, 19, 17, 22].map(byId).map(card),
       insta: [B.s5, B.s9, B.s2, B.s13, B.s20, B.s15],
-      aboutImgs: [B.s1, B.s14, B.s11, B.s6, B.s19, B.s16],
+      aboutImgs: ['img/r_70001.jpg', 'img/r_70003.jpg', 'img/r_70005.jpg', 'img/r_70002.jpg', 'img/r_70004.jpg', 'img/r_70006.jpg'],
       isGender: mode === 'w' || mode === 'm', notGender: !(mode === 'w' || mode === 'm'),
       tabW: mode === 'w' ? '' : 'tb-mut', tabM: mode === 'm' ? '' : 'tb-mut',
       catTitle: TITLES[mode] || '', catNote: NOTES[mode] || '', hasCatNote: !!NOTES[mode],
@@ -350,9 +352,10 @@ class Component extends DCLogic {
       orderNo: st.orderNo, orderTotal: st.orderTotal,
       notJoined: !st.joined, joined: st.joined, join: () => this.setState({ joined: true }),
       tiers: [
-        { level: 'Уровень 1', pct: '5%', name: 'Друг MOSSS', cond: 'Сразу после регистрации по номеру телефона' },
-        { level: 'Уровень 2', pct: '10%', name: 'Близкий круг', cond: 'После покупок на сумму от 20 000 сом' },
-        { level: 'Уровень 3', pct: '15%', name: 'Семья MOSSS', cond: 'После покупок на сумму от 50 000 сом' }
+        { level: 'С каждой покупки', pct: '2%', name: 'Бонусами', cond: 'Начисляем бонусы с каждой покупки' },
+        { level: 'Свыше 50 000 сом', pct: '5%', name: 'Скидка на каждую покупку', cond: 'Когда общая сумма покупок больше 50 000 сом' },
+        { level: 'От 100 000 сом', pct: '10%', name: 'Постоянная скидка', cond: 'Когда общая сумма покупок от 100 000 сом' },
+        { level: 'В день рождения', pct: '5%', name: 'Скидка на покупку', cond: 'Поздравляем вас скидкой' }
       ],
       perks: [
         { n: '01', t: 'Ранний доступ', s: 'Новые дропы — на день раньше всех' },
@@ -363,9 +366,9 @@ class Component extends DCLogic {
       delivInfo: D.map((o) => ({ t: o.t, s: o.price === 0 ? 'ТЦ BOOM, 3-й этаж, бутик С24. Пришлём сообщение, когда заказ будет готов.' : (o.price === null ? 'Через Яндекс, стоимость зависит от адреса.' : 'Отправляем службой «Ылдам Express» в любой город страны.'), when: o.s, p: dTxt(o) })),
       faq: FAQ.map((f, i) => ({ ...f, open: st.faq === i, sign: st.faq === i ? '−' : '+', toggle: () => this.setState({ faq: st.faq === i ? -1 : i }) })),
       values: [
-        { n: '01', t: 'Ткани', s: 'Плотный футер и хлопок, которые не теряют форму после стирок.' },
-        { n: '02', t: 'Крой', s: 'Свободные силуэты и выверенные пропорции — удобно весь день.' },
-        { n: '03', t: 'Палитра', s: 'Серый, графит, беж и мягкие акценты: вещи легко сочетаются.' }
+        { n: '01', t: 'Свобода', s: 'Вещи, в которых легко двигаться и быть собой.' },
+        { n: '02', t: 'Индивидуальность и Y2K', s: 'Для тех, кто хочет выделяться.' },
+        { n: '03', t: 'Свои коллекции', s: 'Разрабатываем сами, шьём на фабрике в Китае. Такого больше нет в Кыргызстане.' }
       ],
       notSent: !st.sent, sent: st.sent, send: () => this.setState({ sent: true })
     };

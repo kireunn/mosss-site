@@ -19,7 +19,7 @@
   <!-- Бегущая строка -->
   <button class="tick" onClick="{{goNew}}" aria-label="Смотреть новинки">
     <span class="tick-in" aria-hidden="true">
-      <sc-for list="{{tick}}" as="t" hint-placeholder-count="16"><img src="img/logo-white.png" alt=""><span>н о в и н к и</span></sc-for>
+      <sc-for list="{{tick}}" as="t" hint-placeholder-count="16"><img src="img/logo-white.png" alt=""><span>{{tickText}}</span></sc-for>
     </span>
   </button>
 
@@ -159,7 +159,7 @@
 
         <!-- Баннер модели Zip Cloud Hoodie -->
         <section class="sec" style="margin-top: 72px; position: relative">
-          <button class="ph unveil" onClick="{{edE.open}}" aria-label="{{edE.name}}" style="aspect-ratio: 16 / 7.5; min-height: 380px"><img src="img/r_64069.jpg" alt="" loading="lazy" style="object-position: 50% 28%"></button>
+          <button class="ph unveil" onClick="{{edE.open}}" aria-label="{{edE.name}}" style="aspect-ratio: 16 / 7.5; min-height: 380px"><img src="{{edE.img}}" alt="" loading="lazy" style="object-position: 50% 28%"></button>
           <button class="hero-cap" onClick="{{edE.open}}">{{edE.name}} · {{edE.price}}</button>
         </section>
 
@@ -252,8 +252,8 @@
 
         <!-- Клуб -->
         <section class="sec" style="margin-top: 72px; position: relative">
-          <button class="ph unveil" onClick="{{goLoyalty}}" aria-label="Клуб MOSSS" style="aspect-ratio: 16 / 7.5; min-height: 380px"><img src="img/r_64080.jpg" alt="" loading="lazy" style="object-position: 50% 30%"></button>
-          <button class="hero-cap" onClick="{{goLoyalty}}">Клуб MOSSS — бонусы и скидка до 10%</button>
+          <button class="ph unveil" onClick="{{goLoyalty}}" aria-label="Клуб MOSSS" style="aspect-ratio: 16 / 7.5; min-height: 380px"><img src="{{clubImg}}" alt="" loading="lazy" style="object-position: 50% 30%"></button>
+          <button class="hero-cap" onClick="{{goLoyalty}}">{{clubCap}}</button>
         </section>
       </div>
     </sc-if>
@@ -505,7 +505,7 @@
               <div style="display: flex; justify-content: space-between; color: #8C8C8C"><span>Доставка</span><span>при оформлении</span></div>
               <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid #DADADA; font-size: 14px"><span>Итого</span><span style="font-size: 18px">{{subtotal}}</span></div>
               <button class="btn btn-dark" onClick="{{goCheckout}}" style="margin-top: 6px">Оформить заказ</button>
-              <button class="lk u" onClick="{{goLoyalty}}" style="font-size: 11px; color: #8C8C8C; align-self: center">Клуб MOSSS — бонусы и скидка до 10%</button>
+              <button class="lk u" onClick="{{goLoyalty}}" style="font-size: 11px; color: #8C8C8C; align-self: center">{{clubCap}}</button>
             </aside>
           </div>
         </sc-if>
@@ -599,7 +599,7 @@
           <div class="wrap club-hero" style="padding: 72px 48px; display: flex; flex-direction: column; justify-content: center; gap: 20px">
             <span style="font-size: 12px; color: #8C8C8C">Постоянным клиентам</span>
             <h1 class="st" style="font-size: 28px">Клуб<span class="i">MOSSS</span></h1>
-            <p class="txt" style="margin: 0; max-width: 420px">С каждой покупки — 2% бонусами. А чем больше покупок, тем выше скидка: до 10% навсегда.</p>
+            <p class="txt" style="margin: 0; max-width: 420px">{{clubIntro}}</p>
             <sc-if value="{{notJoined}}" hint-placeholder-val="{{ true }}">
               <div style="display: flex; align-items: flex-end; gap: 20px; max-width: 440px; margin-top: 8px">
                 <label class="fld" for="club-phone" style="flex: 1">Телефон<input id="club-phone" class="inp" type="tel" placeholder="+996 ___ ___ ___"></label>
@@ -631,7 +631,7 @@
           <div class="wrap dv-hero-t">
             <span class="dv-eb fade">Бишкек · Кыргызстан · Самовывоз</span>
             <h1 class="dv-h1 fade fade2">Доставка<br>и оплата</h1>
-            <p class="fade fade3">Привезём по Бишкеку, отправим в любой город страны или подготовим заказ в бутике — выбирайте, как удобнее. В страны СНГ отправляем через СДЭК, а в Казахстане наши вещи есть на Kaspi.</p>
+            <p class="fade fade3">{{delivIntro}}</p>
           </div>
         </section>
 
@@ -652,9 +652,9 @@
         </section>
 
         <!-- бесплатная доставка -->
-        <div class="dv-free" aria-label="Доставка по всему Кыргызстану — 350 сом">
+        <div class="dv-free" aria-label="{{delivTicker}}">
           <div class="dv-free-in" aria-hidden="true">
-            <sc-for list="{{tick}}" as="t" hint-placeholder-count="8"><span>Доставка по всему Кыргызстану — 350 сом</span><b>✦</b></sc-for>
+            <sc-for list="{{tick}}" as="t" hint-placeholder-count="8"><span>{{delivTicker}}</span><b>✦</b></sc-for>
           </div>
         </div>
 
@@ -719,10 +719,9 @@
           <h1 class="st hero-t fade" style="position: absolute; left: 10%; top: 46%">О бренде<span class="i">MOSSS</span></h1>
         </section>
         <section class="wrap sec split" style="margin-top: 96px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px">
-          <h2 class="st rv pad-l" style="padding-left: 56px">Made for movement. Made for freedom.<span class="i">Made by MOSSS.</span></h2>
+          <h2 class="st rv pad-l" style="padding-left: 56px">{{about.title}}<span class="i">{{about.title2}}</span></h2>
           <div style="display: flex; flex-direction: column; gap: 16px; max-width: 520px">
-            <p class="txt rv" style="margin: 0">MOSSS — бренд одежды для девушек, которые мечтают о большой жизни, хотят быть собой и выделяться. Мы создаём и привозим вещи, которые сложно найти в Кыргызстане.</p>
-            <p class="txt rv" style="margin: 0">Нас вдохновляют свобода, индивидуальность и эстетика Y2K. Мы полностью разрабатываем собственные эксклюзивные коллекции, которые производятся на фабрике в Китае.</p>
+            <sc-for list="{{aboutParas}}" as="a" hint-placeholder-count="2"><p class="txt rv" style="margin: 0">{{a.t}}</p></sc-for>
           </div>
         </section>
         <section class="wrap sec" style="margin-top: 96px">
@@ -886,6 +885,8 @@
 
 <script src="js/preact.umd.js"></script>
 <script src="js/dc-runtime.js"></script>
+<script src="data/site.js"></script>
+<script>/* предпросмотр из админки */try{if(/[?&]preview=1/.test(location.search)){var d=localStorage.getItem('mosss-preview');if(d){window.SITE=JSON.parse(d);document.title='Предпросмотр · MOSSS';}}}catch(e){}</script>
 <script src="js/app.js"></script>
 </body>
 </html>

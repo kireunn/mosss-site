@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>MOSSS — админка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F6F5;--card:#FFFFFF;--ink:#000;--mut:#8C8C8C;--line:#E6E6E6;--soft:#F0F0EF;--red:#C0392B;--ok:#2E7D4F;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Montserrat,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+.hide{display:none !important}
+
+/* вход */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-box{width:100%;max-width:420px;background:var(--card);border-radius:16px;padding:36px 32px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 0 var(--line)}
+.login-box img{height:34px;align-self:center}
+.login-box h1{margin:0;text-align:center;font-size:13px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.help-t{font-size:12px;color:var(--mut)}
+.help-t ol{margin:6px 0 0;padding-left:18px}
+.help-t li{margin:3px 0}
+
+/* каркас */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px}
+.side .logo{height:26px;margin:2px 10px 26px;align-self:flex-start}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;text-align:left;font-size:13px;color:#444}
+.nav button:hover{background:var(--soft)}
+.nav button.on{background:#000;color:#fff}
+.nav svg{flex:none;width:18px;height:18px}
+.side-f{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 10px;font-size:12px;color:var(--mut)}
+.side-f button{text-align:left;color:var(--mut)}
+.side-f button:hover,.side-f a:hover{color:#000}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:rgba(246,246,245,.92);backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px;padding:14px 32px;border-bottom:1px solid var(--line)}
+.top h2{margin:0;font-size:18px;font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:#C9C9C9;display:inline-block}
+.status.dirty i{background:#E0A100}
+.status.ok i{background:var(--ok)}
+.page{padding:28px 32px 120px;max-width:1180px;width:100%}
+
+/* элементы */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid #000;background:#000;color:#fff;font-size:13px;font-weight:500;white-space:nowrap;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.line{background:#fff;color:#000}
+.btn.line:hover{background:#000;color:#fff;opacity:1}
+.btn.sm{height:32px;padding:0 14px;font-size:12px}
+.btn.red{background:#fff;color:var(--red);border-color:#EBC8C4}
+.btn.red:hover{background:var(--red);color:#fff;opacity:1}
+.ib{width:32px;height:32px;border-radius:8px;display:inline-grid;place-items:center;color:#555}
+.ib:hover{background:var(--soft);color:#000}
+.ib svg{width:16px;height:16px}
+.card{background:var(--card);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:14px;font-weight:600}
+.card .sub{margin:0 0 18px;font-size:12px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}
+.full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#555;min-width:0}
+.fld > span{font-weight:500}
+.fld small{color:var(--mut);font-size:11px}
+.inp,textarea.inp,select.inp{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 12px;font-size:14px;color:#000;outline:none;transition:border-color .15s}
+.inp:focus{border-color:#000}
+textarea.inp{resize:vertical;min-height:84px;line-height:1.5}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;display:inline-flex;align-items:center;gap:8px}
+.chip:hover{border-color:#000}
+.chip.on{background:#000;color:#fff;border-color:#000}
+.chip .dotc{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.tog{display:inline-flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;user-select:none}
+.tog input{display:none}
+.tog .sw{width:36px;height:20px;border-radius:20px;background:#D6D6D6;position:relative;transition:background .15s;flex:none}
+.tog .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog input:checked + .sw{background:#000}
+.tog input:checked + .sw::after{transform:translateX(16px)}
+.muted{color:var(--mut)}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+
+/* товары */
+.pbar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.pbar .inp{max-width:320px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;align-items:center;gap:16px;background:var(--card);border-radius:var(--r);padding:10px 14px 10px 10px;cursor:pointer;transition:box-shadow .15s}
+.prow:hover{box-shadow:0 0 0 1px #000}
+.prow.dragging{opacity:.4}
+.prow.over{box-shadow:0 -2px 0 #000}
+.prow img{width:56px;height:70px;object-fit:cover;border-radius:6px;background:var(--soft)}
+.prow .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .meta{font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pr{font-size:14px;text-align:right;white-space:nowrap}
+.prow .pr s{display:block;font-size:11px;color:var(--mut)}
+.prow.off{opacity:.5}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--soft);color:#555}
+.tag.b{background:#000;color:#fff}
+.handle{cursor:grab;color:#B5B5B5}
+.handle:active{cursor:grabbing}
+
+/* окно товара */
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-bg.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);background:var(--bg);z-index:51;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-h{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.drawer-h h3{margin:0;flex:1;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-b{flex:1;overflow:auto;padding:20px}
+.drawer-f{display:flex;gap:10px;padding:14px 20px;background:var(--card);border-top:1px solid var(--line)}
+
+/* фото */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ph{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--soft);cursor:grab}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ph .x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.ph:hover .x,.ph .x:focus{opacity:1}
+.ph .mainb{position:absolute;left:6px;bottom:6px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:#000;color:#fff;padding:3px 7px;border-radius:4px}
+.ph .new{position:absolute;left:6px;top:6px;font-size:10px;background:#E0A100;color:#fff;padding:2px 6px;border-radius:4px}
+.ph.over{outline:2px solid #000;outline-offset:2px}
+.ph.dragging{opacity:.35}
+.addph{aspect-ratio:3/4;border-radius:8px;border:1.5px dashed #C9C9C9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:12px;text-align:center;padding:8px;cursor:pointer;transition:border-color .15s,color .15s}
+.addph:hover,.addph.drop{border-color:#000;color:#000}
+.addph svg{width:22px;height:22px}
+.imgpick{display:flex;gap:12px;align-items:center}
+.imgpick .thumb{width:64px;height:80px;border-radius:6px;object-fit:cover;background:var(--soft);flex:none;cursor:pointer}
+
+/* списки */
+.item{background:var(--soft);border-radius:8px;padding:14px;margin-bottom:10px;position:relative}
+.item-h{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;color:var(--mut)}
+.item-h b{color:#000;font-weight:600;flex:1}
+
+/* выбор фото */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:grid;place-items:center;padding:20px}
+.modal{background:var(--card);border-radius:14px;width:min(860px,100%);max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-h h3{margin:0;flex:1;font-size:15px;font-weight:500}
+.modal-b{overflow:auto;padding:16px 20px}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pickgrid button{aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:var(--soft)}
+.pickgrid button img{width:100%;height:100%;object-fit:cover;display:block}
+.pickgrid button:hover{outline:2px solid #000;outline-offset:1px}
+
+/* уведомления */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#000;color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;z-index:90;opacity:0;transition:all .25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.err{background:var(--red)}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:95;display:grid;place-items:center;font-size:13px}
+.busy div{display:flex;flex-direction:column;align-items:center;gap:14px}
+.spin{width:28px;height:28px;border:2px solid #DDD;border-top-color:#000;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* телефон */
+.mnav{display:none}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .mnav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none;position:sticky;top:61px;z-index:19}
+  .mnav::-webkit-scrollbar{display:none}
+  .mnav button{flex:none;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+  .mnav button.on{background:#000;color:#fff;border-color:#000}
+  .top{padding:12px 16px}
+  .top h2{font-size:16px}
+  .top .site-l{display:none}
+  .page{padding:16px 16px 110px}
+  .card{padding:16px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .prow{grid-template-columns:48px minmax(0,1fr) auto;gap:12px}
+  .prow img{width:48px;height:60px}
+  .prow .acts{display:none}
+  .drawer-b{padding:16px}
+  .status span{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ВХОД -->
+<div class="login hide" id="login">
+  <form class="login-box" id="loginForm">
+    <img src="../img/logo-gray.png" alt="MOSSS">
+    <h1>Админка сайта</h1>
+    <label class="fld"><span>Ключ доступа</span>
+      <input class="inp" id="tok" type="password" autocomplete="current-password" placeholder="github_pat_…" required>
+    </label>
+    <label class="tog"><input type="checkbox" id="remember" checked><span class="sw"></span>Запомнить на этом устройстве</label>
+    <button class="btn" type="submit">Войти</button>
+    <div class="help-t" id="loginErr" style="color:var(--red)"></div>
+    <details class="help-t">
+      <summary style="cursor:pointer">Где взять ключ</summary>
+      <ol>
+        <li>Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a> (под аккаунтом владельца сайта).</li>
+        <li>Repository access → Only select repositories → <b>mosss-site</b>.</li>
+        <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+        <li>Generate token и вставьте его сюда.</li>
+      </ol>
+    </details>
+  </form>
+</div>
+
+<!-- АДМИНКА -->
+<div class="app hide" id="app">
+  <aside class="side">
+    <img class="logo" src="../img/logo-gray.png" alt="MOSSS">
+    <nav class="nav" id="nav"></nav>
+    <div class="side-f">
+      <a href="../" target="_blank" rel="noopener" style="text-decoration:none">Открыть сайт ↗</a>
+      <button id="logout">Выйти</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <h2 id="title"></h2>
+      <div class="status" id="status"><i></i><span>Всё опубликовано</span></div>
+      <button class="btn line sm" id="previewBtn" title="Посмотреть сайт с изменениями до публикации">Предпросмотр</button>
+      <button class="btn sm" id="publishBtn" disabled>Опубликовать</button>
+    </div>
+    <div class="mnav" id="mnav"></div>
+    <div class="page" id="page"></div>
+  </div>
+</div>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<div class="drawer" id="drawer"></div>
+<div id="modalHost"></div>
+<div class="toast" id="toast"></div>
+<div class="busy hide" id="busy"><div><span class="spin"></span><span id="busyT">Загрузка…</span></div></div>
+<input type="file" id="fileIn" accept="image/*" multiple class="hide">
+
+<script>
+(function () {
+'use strict';
+
+// ---------- настройки ----------
+const OWNER = 'kireunn', REPO = 'mosss-site', BRANCH = 'main', DATA = 'data/site.js';
+const API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+const SIZE_ALL = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Стандарт'];
+const LINKS = [['new', 'Новинки'], ['best', 'Бестселлеры'], ['sale', 'Акции'], ['soon', 'Скоро в наличии'], ['w', 'Женщинам'], ['m', 'Мужчинам'], ['loyalty', 'Клуб'], ['delivery', 'Доставка и оплата'], ['about', 'О бренде'], ['contacts', 'Контакты']];
+const POS = [['50% 15%', 'Верх'], ['50% 30%', 'Чуть выше центра'], ['50% 50%', 'Центр'], ['50% 75%', 'Низ']];
+
+const I = {
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>',
+  truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>',
+  q: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17v.01"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+  cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 14l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 10l6 6 6-6"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeoff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>',
+  grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>',
+  img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>'
+};
+const SECTIONS = [
+  ['products', 'Товары', I.box], ['home', 'Главная', I.home], ['delivery', 'Доставка и оплата', I.truck], ['club', 'Клуб', I.star],
+  ['about', 'О бренде', I.info], ['faq', 'Вопросы и помощь', I.q], ['contacts', 'Контакты', I.phone], ['settings', 'Категории и цвета', I.cog]
+];
+
+// ---------- состояние ----------
+let token = '', S = null, header = '', loadedSha = '', dirty = false, view = 'products', q = '', fG = '', editId = null;
+const pending = {}; // путь → { b64, url } — новые фото, ещё не опубликованные
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const src = (p) => !p ? '' : (pending[p] ? pending[p].url : (/^(https?:|data:)/.test(p) ? p : '../' + p));
+const fmt = (n) => Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' сом';
+
+function toast(t, err) { const el = $('#toast'); el.textContent = t; el.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => { el.className = 'toast' + (err ? ' err' : ''); }, err ? 5000 : 2600); }
+function busy(t) { $('#busy').classList.toggle('hide', !t); if (t) $('#busyT').textContent = t; }
+function setDirty(v) {
+  dirty = v;
+  const st = $('#status');
+  st.className = 'status' + (v ? ' dirty' : '');
+  st.querySelector('span').textContent = v ? 'Есть неопубликованные изменения' : 'Всё опубликовано';
+  $('#publishBtn').disabled = !v;
+  try { if (v) localStorage.setItem('mosss-draft', JSON.stringify({ sha: loadedSha, S, pend: Object.keys(pending) })); else localStorage.removeItem('mosss-draft'); } catch (e) {}
+}
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- GitHub ----------
+let gh = async function (path, opt) {
+  opt = opt || {};
+  const r = await fetch(API + path, { method: opt.method || 'GET', cache: 'no-store', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) {} const er = new Error(m || ('HTTP ' + r.status)); er.status = r.status; throw er; }
+  return r.status === 204 ? null : r.json();
+}
+const b64ToText = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+
+async function loadData() {
+  const f = await gh('/contents/' + DATA + '?ref=' + BRANCH + '&t=' + Date.now());
+  const text = b64ToText(f.content);
+  const i = text.indexOf('window.SITE'), j = text.indexOf('=', i), k = text.lastIndexOf(';');
+  header = text.slice(0, i);
+  S = JSON.parse(text.slice(j + 1, k > j ? k : undefined));
+  loadedSha = f.sha;
+  normalize();
+}
+function stripPaths(list) {
+  if (!list.length) return 0; const bad = (x) => list.includes(x); let n = 0;
+  S.products.forEach((p) => { const a = (p.photos || []).length; p.photos = (p.photos || []).filter((x) => !bad(x)); n += a - p.photos.length; });
+  S.home.slides.forEach((s) => { if (bad(s.img)) { s.img = ''; n++; } }); S.home.ed.forEach((s) => { if (bad(s.img)) { delete s.img; n++; } if (bad(s.img2)) { delete s.img2; n++; } });
+  if (bad(S.home.clubImg)) { S.home.clubImg = ''; n++; } S.about.imgs = S.about.imgs.filter((x) => !bad(x)); S.deliveryPage.cards.forEach((c) => { if (bad(c.img)) { c.img = ''; n++; } });
+  return n;
+}
+function normalize() {
+  S.shop = S.shop || {}; S.products = S.products || []; S.home = S.home || {}; S.home.slides = S.home.slides || []; S.home.ed = S.home.ed || [];
+  while (S.home.ed.length < 5) S.home.ed.push({ id: (S.products[0] || {}).id });
+  S.delivery = S.delivery || []; S.deliveryPage = S.deliveryPage || { cards: [] }; S.deliveryPage.cards = S.deliveryPage.cards || [];
+  S.club = S.club || { tiers: [] }; S.about = S.about || {}; S.about.paras = S.about.paras || []; S.about.values = S.about.values || []; S.about.imgs = S.about.imgs || [];
+  S.faq = S.faq || []; S.help = S.help || {}; S.categories = S.categories || []; S.colors = S.colors || {};
+}
+
+// ---------- вход ----------
+async function login(t, remember) {
+  token = t.trim();
+  busy('Входим…');
+  try {
+    const repo = await gh('');
+    if (!repo.permissions || !repo.permissions.push) throw new Error('У ключа нет права записи в репозиторий');
+    await loadData();
+    if (remember) { try { localStorage.setItem('mosss-token', token); } catch (e) {} } else { try { sessionStorage.setItem('mosss-token', token); } catch (e) {} }
+    // черновик, если вкладку закрыли без публикации
+    try {
+      const d = JSON.parse(localStorage.getItem('mosss-draft') || 'null');
+      if (d && d.S && d.sha === loadedSha && confirm('Есть неопубликованный черновик с прошлого раза. Восстановить?')) { S = d.S; normalize(); const lost = stripPaths(d.pend || []); setDirty(true); if (lost) setTimeout(() => toast('Новые фото из черновика не сохранились — добавьте их заново', true), 600); }
+      else if (d) localStorage.removeItem('mosss-draft');
+    } catch (e) {}
+    $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+    render();
+  } catch (e) {
+    token = '';
+    $('#login').classList.remove('hide'); $('#app').classList.add('hide');
+    $('#loginErr').textContent = e.status === 401 ? 'Ключ не подошёл. Проверьте, что он скопирован целиком и не истёк.' : e.status === 404 ? 'Нет доступа к репозиторию ' + REPO + '. Проверьте, что ключ выдан на него.' : 'Не получилось войти: ' + e.message;
+  } finally { busy(false); }
+}
+$('#loginForm').addEventListener('submit', (e) => { e.preventDefault(); $('#loginErr').textContent = ''; login($('#tok').value, $('#remember').checked); });
+$('#logout').addEventListener('click', () => {
+  if (dirty && !confirm('Есть неопубликованные изменения. Всё равно выйти?')) return;
+  try { localStorage.removeItem('mosss-token'); sessionStorage.removeItem('mosss-token'); } catch (e) {}
+  dirty = false; location.reload();
+});
+
+// ---------- навигация ----------
+function render() {
+  const navHTML = SECTIONS.map(([k, t, ic]) => '<button data-go="' + k + '" class="' + (k === view ? 'on' : '') + '">' + ic + '<span>' + t + '</span></button>').join('');
+  $('#nav').innerHTML = navHTML;
+  $('#mnav').innerHTML = SECTIONS.map(([k, t]) => '<button data-go="' + k + '" class="' + (k === view ? 'on' : '') + '">' + t + '</button>').join('');
+  $('#title').textContent = SECTIONS.find((s) => s[0] === view)[1];
+  $('#page').innerHTML = VIEWS[view]();
+  afterRender();
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]');
+  if (g) { view = g.dataset.go; render(); window.scrollTo(0, 0); }
+});
+
+// ---------- привязка полей ----------
+// data-b="путь.к.полю" data-t="num|numnull|lines|bool|csv"
+function getP(path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), S); }
+function setP(path, v) { const ks = path.split('.'); const last = ks.pop(); const o = ks.reduce((o, k) => o[k], S); o[last] = v; }
+function readVal(el) {
+  const t = el.dataset.t;
+  if (t === 'bool') return el.checked;
+  if (t === 'num') { const n = Number(String(el.value).replace(/[\s ]/g, '').replace(',', '.')); return isNaN(n) ? 0 : n; }
+  if (t === 'numnull') { if (el.value.trim() === '') return null; const n = Number(el.value.replace(/[\s ]/g, '').replace(',', '.')); return isNaN(n) ? null : n; }
+  if (t === 'lines') return el.value.split('\n').map((s) => s.trim()).filter(Boolean);
+  return el.value;
+}
+function onField(e) {
+  const el = e.target.closest('[data-b]'); if (!el) return;
+  setP(el.dataset.b, readVal(el)); setDirty(true);
+  if (el.dataset.rr) rerender();
+  if (el.dataset.rp) refreshRow(el.dataset.rp);
+}
+document.addEventListener('input', onField);
+document.addEventListener('change', (e) => { const el = e.target.closest('[data-b]'); if (el && (el.type === 'checkbox' || el.tagName === 'SELECT')) onField(e); });
+
+function rerender() { const y = window.scrollY; if (editId != null) renderDrawer(); else { $('#page').innerHTML = VIEWS[view](); afterRender(); } window.scrollTo(0, y); }
+
+const F = {
+  text: (label, path, o) => { o = o || {}; const v = getP(path); return '<label class="fld' + (o.full ? ' full' : '') + '"><span>' + label + '</span><input class="inp" data-b="' + path + '"' + (o.t ? ' data-t="' + o.t + '"' : '') + (o.rp ? ' data-rp="' + o.rp + '"' : '') + ' value="' + esc(o.t === 'numnull' && v === null ? '' : v) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.type ? ' type="' + o.type + '" inputmode="numeric"' : '') + '>' + (o.hint ? '<small>' + o.hint + '</small>' : '') + '</label>'; },
+  area: (label, path, o) => { o = o || {}; const v = getP(path); return '<label class="fld' + (o.full !== false ? ' full' : '') + '"><span>' + label + '</span><textarea class="inp" data-b="' + path + '"' + (o.t ? ' data-t="' + o.t + '"' : '') + ' rows="' + (o.rows || 3) + '">' + esc(o.t === 'lines' ? (v || []).join('\n') : v) + '</textarea>' + (o.hint ? '<small>' + o.hint + '</small>' : '') + '</label>'; },
+  tog: (label, path, o) => { o = o || {}; return '<label class="tog"><input type="checkbox" data-b="' + path + '" data-t="bool"' + (o.rr ? ' data-rr="1"' : '') + (getP(path) ? ' checked' : '') + '><span class="sw"></span>' + label + '</label>'; },
+  sel: (label, path, opts, o) => { o = o || {}; const v = getP(path); return '<label class="fld' + (o.full ? ' full' : '') + '"><span>' + label + '</span><select class="inp" data-b="' + path + '"' + (o.t ? ' data-t="' + o.t + '"' : '') + (o.rr ? ' data-rr="1"' : '') + '>' + opts.map(([k, t]) => '<option value="' + esc(k) + '"' + (String(k) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>'; },
+  img: (label, path, o) => { o = o || {}; const v = getP(path); return '<div class="fld' + (o.full ? ' full' : '') + '"><span>' + label + '</span><div class="imgpick"><img class="thumb" src="' + esc(src(v)) + '" alt="" data-pick="' + path + '"><button class="btn line sm" data-pick="' + path + '">' + (v ? 'Заменить' : 'Выбрать') + ' фото</button></div></div>'; }
+};
+const listBtns = (path, i, n) => '<button class="ib" title="Выше" data-mv="' + path + '|' + i + '|-1"' + (i === 0 ? ' disabled style="opacity:.3"' : '') + '>' + I.up + '</button><button class="ib" title="Ниже" data-mv="' + path + '|' + i + '|1"' + (i === n - 1 ? ' disabled style="opacity:.3"' : '') + '>' + I.down + '</button><button class="ib" title="Удалить" data-rm="' + path + '|' + i + '">' + I.del + '</button>';
+document.addEventListener('click', (e) => {
+  const mv = e.target.closest('[data-mv]');
+  if (mv) { const [p, i, d] = mv.dataset.mv.split('|'); const a = getP(p), x = +i, y = x + +d; if (y < 0 || y >= a.length) return; [a[x], a[y]] = [a[y], a[x]]; setDirty(true); rerender(); return; }
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { const [p, i] = rm.dataset.rm.split('|'); if (!confirm('Удалить этот пункт?')) return; getP(p).splice(+i, 1); setDirty(true); rerender(); return; }
+  const ad = e.target.closest('[data-add]');
+  if (ad) { const p = ad.dataset.add; getP(p).push(JSON.parse(ad.dataset.tpl)); setDirty(true); rerender(); return; }
+  const pk = e.target.closest('[data-pick]');
+  if (pk) { e.preventDefault(); pickImage((path) => { setP(pk.dataset.pick, path); setDirty(true); rerender(); }); return; }
+});
+
+// ---------- ТОВАРЫ ----------
+const gName = { w: 'Женщинам', m: 'Мужчинам', u: 'Унисекс' };
+const VIEWS = {};
+VIEWS.products = () => {
+  const ql = q.trim().toLowerCase();
+  const list = S.products.map((p, i) => ({ p, i })).filter(({ p }) => (!ql || (p.name + ' ' + p.cat).toLowerCase().includes(ql)) && (!fG || (fG === 'hidden' ? p.hidden : fG === 'soon' ? p.soon : fG === 'sale' ? p.old > p.price : p.g === fG)));
+  const filt = [['', 'Все'], ['w', 'Женщинам'], ['m', 'Мужчинам'], ['u', 'Унисекс'], ['sale', 'Со скидкой'], ['soon', 'Скоро'], ['hidden', 'Скрытые']];
+  return '<div class="pbar"><input class="inp" id="pq" placeholder="Поиск по названию" value="' + esc(q) + '"><div class="chips">' + filt.map(([k, t]) => '<button class="chip' + (fG === k ? ' on' : '') + '" data-fg="' + k + '">' + t + '</button>').join('') + '</div><span class="spacer"></span><button class="btn" id="addP">' + I.plus + ' Добавить товар</button></div>'
+    + '<p class="muted" style="margin:0 0 12px;font-size:12px">' + S.products.length + ' товаров · порядок здесь = порядок на сайте, перетаскивайте за ⋮⋮</p>'
+    + (list.length ? '<div class="plist" id="plist">' + list.map(({ p, i }) => prowHTML(p, i)).join('') + '</div>' : '<div class="card empty">Ничего не нашлось</div>');
+};
+function prowHTML(p, i) {
+  const tags = [p.hidden ? '<span class="tag">Скрыт</span>' : '', p.soon ? '<span class="tag b">Скоро</span>' : '', p.isNew ? '<span class="tag">Новинка</span>' : '', p.best ? '<span class="tag">Хит</span>' : '', p.old > p.price ? '<span class="tag b">Скидка</span>' : '', p.kaspi ? '<span class="tag">Kaspi</span>' : ''].join('');
+  return '<div class="prow' + (p.hidden ? ' off' : '') + '" draggable="true" data-i="' + i + '" data-edit="' + p.id + '">'
+    + '<img src="' + esc(src((p.photos || [])[0])) + '" alt="" loading="lazy">'
+    + '<div style="min-width:0"><div class="nm">' + esc(p.name || 'Без названия') + '</div><div class="meta">' + esc([gName[p.g], p.cat, (p.colors || []).join(', '), (p.sizes || []).join(' · ')].filter(Boolean).join(' · ')) + '</div><div class="tags">' + tags + '</div></div>'
+    + '<div class="pr">' + (p.old > p.price ? '<s>' + fmt(p.old) + '</s>' : '') + (p.price ? fmt(p.price) : '<span class="muted">без цены</span>') + '</div>'
+    + '<div class="row acts" style="gap:2px"><button class="ib" title="' + (p.hidden ? 'Показать на сайте' : 'Скрыть с сайта') + '" data-hide="' + p.id + '">' + (p.hidden ? I.eyeoff : I.eye) + '</button><button class="ib" title="Копия" data-dup="' + p.id + '">' + I.copy + '</button><span class="ib handle" title="Перетащить">' + I.grip + '</span></div></div>';
+}
+function refreshRow() {}
+function afterRender() {
+  if (view === 'products') {
+    const pq = $('#pq'); if (pq) pq.addEventListener('input', () => { q = pq.value; const pos = pq.selectionStart; render(); const n = $('#pq'); n.focus(); n.setSelectionRange(pos, pos); });
+    dragList($('#plist'), '.prow', (from, to) => { const [x] = S.products.splice(from, 1); S.products.splice(to, 0, x); setDirty(true); render(); });
+  }
+}
+document.addEventListener('click', (e) => {
+  const fg = e.target.closest('[data-fg]'); if (fg) { fG = fg.dataset.fg; render(); return; }
+  const hd = e.target.closest('[data-hide]'); if (hd) { e.stopPropagation(); const p = byId(+hd.dataset.hide); p.hidden = !p.hidden; setDirty(true); render(); toast(p.hidden ? 'Товар скрыт с сайта' : 'Товар снова виден'); return; }
+  const du = e.target.closest('[data-dup]'); if (du) { e.stopPropagation(); const p = byId(+du.dataset.dup); const c = JSON.parse(JSON.stringify(p)); c.id = nextId(); c.name = p.name + ' (копия)'; S.products.splice(S.products.indexOf(p) + 1, 0, c); setDirty(true); openEditor(c.id); return; }
+  if (e.target.closest('#addP')) { const p = { id: nextId(), name: '', g: 'w', cat: S.categories[0] || '', price: 0, old: 0, colors: [], sizes: ['Стандарт'], comp: '', desc: '', kaspi: '', photos: [], isNew: true, best: false, soon: false, hidden: false }; S.products.unshift(p); setDirty(true); openEditor(p.id, true); return; }
+  const ed = e.target.closest('[data-edit]'); if (ed && !e.target.closest('.handle')) { openEditor(+ed.dataset.edit); }
+});
+const byId = (id) => S.products.find((p) => p.id === id);
+const nextId = () => S.products.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
+
+// перетаскивание (мышь и палец)
+function dragList(root, sel, onMove) {
+  if (!root) return;
+  let from = null;
+  root.querySelectorAll(sel).forEach((el) => {
+    el.addEventListener('dragstart', (e) => { from = +el.dataset.i; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', ''); } catch (x) {} });
+    el.addEventListener('dragend', () => { el.classList.remove('dragging'); root.querySelectorAll('.over').forEach((o) => o.classList.remove('over')); });
+    el.addEventListener('dragover', (e) => { e.preventDefault(); root.querySelectorAll('.over').forEach((o) => o.classList.remove('over')); el.classList.add('over'); });
+    el.addEventListener('drop', (e) => { e.preventDefault(); const to = +el.dataset.i; if (from != null && from !== to) onMove(from, to); from = null; });
+  });
+  // палец: долгое удержание за ручку
+  root.querySelectorAll('.handle').forEach((h) => {
+    h.addEventListener('touchstart', (e) => {
+      const el = h.closest(sel); const f = +el.dataset.i; el.classList.add('dragging');
+      const move = (ev) => { ev.preventDefault(); const t = ev.touches[0]; const over = document.elementFromPoint(t.clientX, t.clientY); root.querySelectorAll('.over').forEach((o) => o.classList.remove('over')); const o = over && over.closest(sel); if (o) o.classList.add('over'); };
+      const end = (ev) => { document.removeEventListener('touchmove', move); document.removeEventListener('touchend', end); el.classList.remove('dragging'); const o = root.querySelector('.over'); if (o) { o.classList.remove('over'); const to = +o.dataset.i; if (to !== f) onMove(f, to); } };
+      document.addEventListener('touchmove', move, { passive: false }); document.addEventListener('touchend', end);
+    }, { passive: true });
+  });
+}
+
+// ---------- окно товара ----------
+function openEditor(id, isNew) { editId = id; renderDrawer(); $('#drawer').classList.add('on'); $('#drawerBg').classList.add('on'); document.body.style.overflow = 'hidden'; if (isNew) setTimeout(() => { const n = $('#drawer [data-b$=".name"]'); if (n) n.focus(); }, 280); }
+function closeEditor() { editId = null; $('#drawer').classList.remove('on'); $('#drawerBg').classList.remove('on'); document.body.style.overflow = ''; render(); }
+$('#drawerBg').addEventListener('click', closeEditor);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#modalHost').innerHTML) $('#modalHost').innerHTML = ''; else if (editId != null) closeEditor(); } });
+
+function renderDrawer() {
+  const p = byId(editId); if (!p) { closeEditor(); return; }
+  const i = S.products.indexOf(p), b = 'products.' + i + '.';
+  const pal = Object.keys(S.colors);
+  const extraColors = (p.colors || []).filter((c) => !pal.includes(c));
+  const cats = S.categories.includes(p.cat) || !p.cat ? S.categories : S.categories.concat([p.cat]);
+  const sale = p.old > p.price && p.price > 0 ? Math.round((1 - p.price / p.old) * 100) : 0;
+  $('#drawer').innerHTML = '<div class="drawer-h"><button class="ib" id="dClose" title="Закрыть">' + I.x + '</button><h3>' + esc(p.name || 'Новый товар') + '</h3><a class="btn line sm" href="../#" target="_blank" rel="noopener" style="display:none">На сайте</a></div>'
+    + '<div class="drawer-b">'
+    + '<div class="card"><h3>Фотографии</h3><p class="sub">Первое фото — главное в каталоге, второе показывается при наведении. Перетаскивайте, чтобы поменять порядок.</p><div class="photos" id="phs">'
+    + (p.photos || []).map((ph, k) => '<div class="ph" draggable="true" data-i="' + k + '"><img src="' + esc(src(ph)) + '" alt="">' + (k === 0 ? '<span class="mainb">Главное</span>' : '') + (pending[ph] ? '<span class="new">новое</span>' : '') + '<button class="x" title="Убрать фото" data-phx="' + k + '">' + I.x + '</button></div>').join('')
+    + '<label class="addph" id="addPh">' + I.plus + '<span>Добавить фото<br><small>или перетащите сюда</small></span></label><button class="addph" id="pickPh">' + I.img + '<span>Из уже загруженных</span></button></div></div>'
+    + '<div class="card"><h3>Основное</h3><p class="sub">&nbsp;</p><div class="grid2">'
+    + F.text('Название', b + 'name', { full: true, ph: 'Например, Wings Hoodie' })
+    + F.text('Цена, сом', b + 'price', { t: 'num', type: 'text', ph: '0' })
+    + F.text('Старая цена, сом', b + 'old', { t: 'num', type: 'text', ph: 'пусто — без скидки', hint: sale ? 'Скидка −' + sale + '% — товар попадёт в «Акции»' : 'Заполните, если товар со скидкой' })
+    + F.sel('Раздел', b + 'g', [['w', 'Женщинам'], ['m', 'Мужчинам'], ['u', 'Унисекс (в обоих разделах)']])
+    + F.sel('Категория', b + 'cat', cats.map((c) => [c, c]))
+    + F.text('Ссылка на Kaspi', b + 'kaspi', { full: true, ph: 'https://l.kaspi.kz/shop/…', hint: 'Если заполнено — в карточке появится кнопка «Купить на Kaspi»' })
+    + '</div></div>'
+    + '<div class="card"><h3>Цвета</h3><p class="sub">Нажмите, чтобы выбрать. Новый цвет добавляется в «Категории и цвета».</p><div class="chips">'
+    + pal.concat(extraColors).map((c) => '<button class="chip' + ((p.colors || []).includes(c) ? ' on' : '') + '" data-col="' + esc(c) + '"><span class="dotc" style="background:' + esc(S.colors[c] || '#ccc') + '"></span>' + esc(c) + '</button>').join('')
+    + '</div></div>'
+    + '<div class="card"><h3>Размеры</h3><p class="sub">«Стандарт» — один размер для всех.</p><div class="chips">'
+    + SIZE_ALL.map((z) => '<button class="chip' + ((p.sizes || []).includes(z) ? ' on' : '') + '" data-sz="' + z + '">' + z + '</button>').join('')
+    + '</div></div>'
+    + '<div class="card"><h3>Описание</h3><p class="sub">&nbsp;</p><div class="grid2">'
+    + F.area('Описание', b + 'desc', { rows: 3 })
+    + F.text('Состав', b + 'comp', { full: true, ph: 'Например, 80% хлопок, 20% полиэстер' })
+    + '</div></div>'
+    + '<div class="card"><h3>Метки</h3><p class="sub">&nbsp;</p><div style="display:flex;flex-direction:column;gap:14px">'
+    + F.tog('Новинка — в разделе «Новинки» и на главной', b + 'isNew')
+    + F.tog('Бестселлер — в разделе «Бестселлеры»', b + 'best')
+    + F.tog('Скоро в наличии — купить нельзя, кнопка «Узнать о поступлении»', b + 'soon')
+    + F.tog('Скрыть с сайта', b + 'hidden')
+    + '</div></div>'
+    + '<div class="row" style="margin-top:8px"><button class="btn red sm" id="delP">' + I.del + ' Удалить товар</button><span class="spacer"></span><button class="btn line sm" data-dup="' + p.id + '">' + I.copy + ' Сделать копию</button></div>'
+    + '</div>'
+    + '<div class="drawer-f"><span class="muted" style="font-size:12px;align-self:center">Изменения сохраняются в черновик сразу</span><span class="spacer"></span><button class="btn" id="dDone">Готово</button></div>';
+  $('#dClose').onclick = closeEditor; $('#dDone').onclick = closeEditor;
+  $('#delP').onclick = () => { if (!confirm('Удалить «' + (p.name || 'товар') + '»? Его не будет на сайте после публикации.')) return; S.products.splice(S.products.indexOf(p), 1); setDirty(true); closeEditor(); toast('Товар удалён'); };
+  $('#addPh').onclick = () => uploadTo((paths) => { p.photos = (p.photos || []).concat(paths); setDirty(true); renderDrawer(); });
+  $('#pickPh').onclick = () => pickImage((path) => { p.photos = (p.photos || []).concat([path]); setDirty(true); renderDrawer(); });
+  const drop = $('#addPh');
+  ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); drop.classList.add('drop'); } }));
+  drop.addEventListener('dragleave', () => drop.classList.remove('drop'));
+  drop.addEventListener('drop', async (e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); drop.classList.remove('drop'); const paths = await addFiles(e.dataTransfer.files); p.photos = (p.photos || []).concat(paths); setDirty(true); renderDrawer(); });
+  $('#phs').querySelectorAll('[data-phx]').forEach((x) => x.onclick = (e) => { e.stopPropagation(); p.photos.splice(+x.dataset.phx, 1); setDirty(true); renderDrawer(); });
+  dragList($('#phs'), '.ph', (f, t) => { const [x] = p.photos.splice(f, 1); p.photos.splice(t, 0, x); setDirty(true); renderDrawer(); });
+  $('#drawer').querySelectorAll('[data-col]').forEach((c) => c.onclick = () => { const v = c.dataset.col; p.colors = (p.colors || []).includes(v) ? p.colors.filter((x) => x !== v) : (p.colors || []).concat([v]); setDirty(true); renderDrawer(); });
+  $('#drawer').querySelectorAll('[data-sz]').forEach((c) => c.onclick = () => {
+    const v = c.dataset.sz; let s = p.sizes || [];
+    if (v === 'Стандарт') s = s.includes(v) ? [] : ['Стандарт'];
+    else { s = s.filter((x) => x !== 'Стандарт'); s = s.includes(v) ? s.filter((x) => x !== v) : s.concat([v]); s.sort((a, b) => SIZE_ALL.indexOf(a) - SIZE_ALL.indexOf(b)); }
+    p.sizes = s; setDirty(true); renderDrawer();
+  });
+  $('#drawer').querySelectorAll('[data-b$=".name"]').forEach((n) => n.addEventListener('input', () => { $('#drawer .drawer-h h3').textContent = n.value || 'Новый товар'; }));
+  $('#drawer').querySelectorAll('[data-b$=".old"],[data-b$=".price"]').forEach((n) => n.addEventListener('change', () => renderDrawer()));
+}
+
+// ---------- фото: загрузка ----------
+function uploadTo(cb) { const fi = $('#fileIn'); fi.value = ''; fi.onchange = async () => { if (fi.files.length) cb(await addFiles(fi.files)); }; fi.click(); }
+async function addFiles(files) {
+  const out = [];
+  busy('Готовим фото…');
+  try {
+    for (const f of files) {
+      if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic)$/i.test(f.name)) continue;
+      try { out.push(await shrink(f)); } catch (e) { toast('Не удалось открыть ' + f.name, true); }
+    }
+  } finally { busy(false); }
+  if (out.length) toast('Добавлено фото: ' + out.length + '. Не забудьте опубликовать');
+  return out;
+}
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const max = 1600, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((blob) => {
+        if (!blob) return rej(new Error('blob'));
+        const rd = new FileReader();
+        rd.onload = () => { const path = 'img/u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jpg'; pending[path] = { b64: String(rd.result).split(',')[1], url: URL.createObjectURL(blob) }; res(path); };
+        rd.readAsDataURL(blob);
+      }, 'image/jpeg', 0.85);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    im.src = url;
+  });
+}
+
+// ---------- выбор из загруженных ----------
+function allImages() {
+  const set = new Set();
+  Object.keys(pending).forEach((p) => set.add(p));
+  S.products.forEach((p) => (p.photos || []).forEach((x) => set.add(x)));
+  (S.home.slides || []).forEach((x) => set.add(x.img)); (S.home.ed || []).forEach((x) => { set.add(x.img); set.add(x.img2); }); set.add(S.home.clubImg);
+  (S.about.imgs || []).forEach((x) => set.add(x)); (S.deliveryPage.cards || []).forEach((x) => set.add(x.img));
+  set.delete(undefined); set.delete(''); set.delete(null);
+  return [...set];
+}
+function pickImage(cb) {
+  const host = $('#modalHost');
+  host.innerHTML = '<div class="modal-bg" id="mbg"><div class="modal"><div class="modal-h"><h3>Выберите фото</h3><button class="btn sm" id="mUp">' + I.plus + ' Загрузить новое</button><button class="ib" id="mX">' + I.x + '</button></div><div class="modal-b"><div class="pickgrid">'
+    + allImages().map((p) => '<button data-pp="' + esc(p) + '"><img src="' + esc(src(p)) + '" alt="" loading="lazy"></button>').join('') + '</div></div></div></div>';
+  const close = () => { host.innerHTML = ''; };
+  $('#mX').onclick = close; $('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+  host.querySelectorAll('[data-pp]').forEach((b) => b.onclick = () => { close(); cb(b.dataset.pp); });
+  $('#mUp').onclick = () => uploadTo((paths) => { close(); if (paths[0]) cb(paths[0]); });
+}
+
+// ---------- ГЛАВНАЯ ----------
+const prodOpts = () => S.products.map((p) => [p.id, p.name + (p.colors && p.colors.length ? ' · ' + p.colors.join(', ') : '')]);
+const linkOpts = () => LINKS.concat(S.products.map((p) => ['p:' + p.id, 'Товар: ' + p.name + (p.colors && p.colors[0] ? ' · ' + p.colors[0] : '')]));
+VIEWS.home = () => {
+  const h = S.home;
+  const edNames = ['Большой кадр после слайдера', 'Кадр рядом с бестселлерами', 'Два кадра (пара фото)', 'Кадр по центру', 'Широкий кадр перед «Скоро»'];
+  return '<div class="card"><h3>Бегущая строка сверху</h3><p class="sub">Короткое слово между логотипами. Ведёт в «Новинки».</p><div class="grid2">' + F.text('Текст', 'home.ticker', { ph: 'новинки' }) + '</div></div>'
+    + '<div class="card"><h3>Слайдер на главной</h3><p class="sub">Меняются сами каждые 6 секунд.</p>'
+    + h.slides.map((s, i) => '<div class="item"><div class="item-h"><b>Слайд ' + (i + 1) + '</b>' + listBtns('home.slides', i, h.slides.length) + '</div><div class="grid3">'
+      + F.img('Фото', 'home.slides.' + i + '.img') + F.text('Подпись на кнопке', 'home.slides.' + i + '.label') + F.sel('Куда ведёт', 'home.slides.' + i + '.link', linkOpts())
+      + F.sel('Что держать в кадре', 'home.slides.' + i + '.pos', POS) + '</div></div>').join('')
+    + '<button class="btn line sm" data-add="home.slides" data-tpl=\'{"img":"","pos":"50% 30%","label":"Новинки","link":"new"}\'>' + I.plus + ' Добавить слайд</button></div>'
+    + '<div class="card"><h3>Большие кадры</h3><p class="sub">Товар и его фото. Если фото не выбрано — берётся главное фото товара.</p>'
+    + h.ed.slice(0, 5).map((e, i) => '<div class="item"><div class="item-h"><b>' + edNames[i] + '</b></div><div class="grid3">'
+      + F.sel('Товар', 'home.ed.' + i + '.id', prodOpts(), { t: 'num' }) + F.img('Фото', 'home.ed.' + i + '.img') + (i === 2 ? F.img('Второе фото', 'home.ed.' + i + '.img2') : '') + '</div></div>').join('')
+    + '</div>'
+    + '<div class="card"><h3>Баннер клуба</h3><p class="sub">Внизу главной, ведёт на страницу клуба.</p><div class="grid2">' + F.img('Фото', 'home.clubImg') + F.text('Подпись', 'home.clubCap') + '</div></div>';
+};
+
+// ---------- ДОСТАВКА ----------
+VIEWS.delivery = () => {
+  const d = S.delivery, dp = S.deliveryPage;
+  return '<div class="card"><h3>Способы доставки при оформлении заказа</h3><p class="sub">Цена пустая — на сайте будет «Рассчитаем». 0 — «Бесплатно». Ровно один способ — самовывоз: только для него доступна оплата в бутике.</p>'
+    + d.map((o, i) => '<div class="item"><div class="item-h"><b>' + esc(o.t || 'Способ ' + (i + 1)) + '</b>' + listBtns('delivery', i, d.length) + '</div><div class="grid3">'
+      + F.text('Название', 'delivery.' + i + '.t') + F.text('Пояснение', 'delivery.' + i + '.s') + F.text('Цена, сом', 'delivery.' + i + '.price', { t: 'numnull', ph: 'Рассчитаем' })
+      + '<div class="full">' + F.tog('Это самовывоз', 'delivery.' + i + '.pickup', { rr: 1 }) + '</div></div></div>').join('')
+    + '<button class="btn line sm" data-add="delivery" data-tpl=\'{"t":"","s":"","price":null,"pickup":false}\'>' + I.plus + ' Добавить способ</button></div>'
+    + '<div class="card"><h3>Страница «Доставка и оплата»</h3><p class="sub">&nbsp;</p><div class="grid2">' + F.area('Текст под заголовком', 'deliveryPage.intro', { rows: 3 }) + F.text('Бегущая строка', 'deliveryPage.ticker', { full: true }) + '</div></div>'
+    + '<div class="card"><h3>Карточки на странице доставки</h3><p class="sub">&nbsp;</p>'
+    + dp.cards.map((c, i) => '<div class="item"><div class="item-h"><b>' + esc(c.t || 'Карточка ' + (i + 1)) + '</b>' + listBtns('deliveryPage.cards', i, dp.cards.length) + '</div><div class="grid3">'
+      + F.img('Фото', 'deliveryPage.cards.' + i + '.img') + F.text('Заголовок', 'deliveryPage.cards.' + i + '.t') + F.text('Метка на фото', 'deliveryPage.cards.' + i + '.when')
+      + F.text('Крупно (цена)', 'deliveryPage.cards.' + i + '.big') + F.text('Мелко после цены', 'deliveryPage.cards.' + i + '.unit', { ph: 'сом' }) + F.text('Описание', 'deliveryPage.cards.' + i + '.note') + '</div></div>').join('')
+    + '<button class="btn line sm" data-add="deliveryPage.cards" data-tpl=\'{"t":"","note":"","when":"","big":"","unit":"сом","img":"","pos":"50% 30%"}\'>' + I.plus + ' Добавить карточку</button></div>'
+    + '<div class="card"><h3>В карточке товара</h3><p class="sub">Раздел «Доставка и возврат» под кнопкой «В корзину».</p><div class="grid2">' + F.area('Текст', 'productDelivery', { rows: 3 }) + '</div></div>'
+    + '<div class="card"><h3>«Помощь» → оплата</h3><p class="sub">Каждая строка — отдельный абзац.</p><div class="grid2">' + F.area('Как оплатить заказ', 'help.pay', { t: 'lines', rows: 4 }) + '</div></div>';
+};
+
+// ---------- КЛУБ ----------
+VIEWS.club = () => '<div class="card"><h3>Страница клуба</h3><p class="sub">&nbsp;</p><div class="grid2">' + F.area('Текст под заголовком', 'club.intro', { rows: 2 }) + F.text('Подпись баннера на главной и в корзине', 'home.clubCap', { full: true }) + '</div></div>'
+  + '<div class="card"><h3>Бонусы и скидки</h3><p class="sub">Карточки на странице клуба.</p>'
+  + S.club.tiers.map((t, i) => '<div class="item"><div class="item-h"><b>' + esc(t.pct + ' — ' + t.name) + '</b>' + listBtns('club.tiers', i, S.club.tiers.length) + '</div><div class="grid2">'
+    + F.text('Сверху мелко', 'club.tiers.' + i + '.level') + F.text('Крупно', 'club.tiers.' + i + '.pct') + F.text('Название', 'club.tiers.' + i + '.name') + F.text('Условие', 'club.tiers.' + i + '.cond') + '</div></div>').join('')
+  + '<button class="btn line sm" data-add="club.tiers" data-tpl=\'{"level":"","pct":"","name":"","cond":""}\'>' + I.plus + ' Добавить карточку</button></div>';
+
+// ---------- О БРЕНДЕ ----------
+VIEWS.about = () => {
+  const a = S.about;
+  return '<div class="card"><h3>Заголовок</h3><p class="sub">Вторая часть показывается серым.</p><div class="grid2">' + F.text('Первая часть', 'about.title') + F.text('Вторая часть', 'about.title2') + '</div></div>'
+    + '<div class="card"><h3>Текст</h3><p class="sub">&nbsp;</p>' + a.paras.map((t, i) => '<div class="item"><div class="item-h"><b>Абзац ' + (i + 1) + '</b>' + listBtns('about.paras', i, a.paras.length) + '</div>' + F.area('', 'about.paras.' + i, { rows: 3 }) + '</div>').join('')
+    + '<button class="btn line sm" data-add="about.paras" data-tpl=\'""\'>' + I.plus + ' Добавить абзац</button></div>'
+    + '<div class="card"><h3>Ценности</h3><p class="sub">Три колонки внизу страницы.</p>' + a.values.map((v, i) => '<div class="item"><div class="item-h"><b>' + String(i + 1).padStart(2, '0') + '</b>' + listBtns('about.values', i, a.values.length) + '</div><div class="grid2">' + F.text('Заголовок', 'about.values.' + i + '.t') + F.text('Текст', 'about.values.' + i + '.s') + '</div></div>').join('')
+    + '<button class="btn line sm" data-add="about.values" data-tpl=\'{"t":"","s":""}\'>' + I.plus + ' Добавить</button></div>'
+    + '<div class="card"><h3>Фотогалерея</h3><p class="sub">Перетаскивайте, чтобы поменять порядок.</p><div class="photos" id="aboutPhs">'
+    + a.imgs.map((p, k) => '<div class="ph" draggable="true" data-i="' + k + '"><img src="' + esc(src(p)) + '" alt="">' + (pending[p] ? '<span class="new">новое</span>' : '') + '<button class="x" data-rmimg="about.imgs|' + k + '">' + I.x + '</button></div>').join('')
+    + '<button class="addph" data-addimg="about.imgs">' + I.plus + '<span>Добавить фото</span></button></div></div>';
+};
+document.addEventListener('click', (e) => {
+  const r = e.target.closest('[data-rmimg]'); if (r) { const [p, i] = r.dataset.rmimg.split('|'); getP(p).splice(+i, 1); setDirty(true); rerender(); return; }
+  const a = e.target.closest('[data-addimg]'); if (a) { pickImage((path) => { getP(a.dataset.addimg).push(path); setDirty(true); rerender(); }); }
+});
+const _ar = afterRender;
+afterRender = function () { _ar(); if (view === 'about') dragList($('#aboutPhs'), '.ph', (f, t) => { const a = S.about.imgs; const [x] = a.splice(f, 1); a.splice(t, 0, x); setDirty(true); rerender(); }); };
+
+// ---------- ВОПРОСЫ ----------
+VIEWS.faq = () => '<div class="card"><h3>Частые вопросы</h3><p class="sub">&nbsp;</p>'
+  + S.faq.map((f, i) => '<div class="item"><div class="item-h"><b>Вопрос ' + (i + 1) + '</b>' + listBtns('faq', i, S.faq.length) + '</div><div class="grid2">' + F.text('Вопрос', 'faq.' + i + '.q', { full: true }) + F.area('Ответ', 'faq.' + i + '.a', { rows: 2 }) + '</div></div>').join('')
+  + '<button class="btn line sm" data-add="faq" data-tpl=\'{"q":"","a":""}\'>' + I.plus + ' Добавить вопрос</button></div>'
+  + '<div class="card"><h3>Страница «Помощь»</h3><p class="sub">Каждая строка — отдельный абзац. «Сколько стоит доставка» и «Как связаться» собираются сами из доставки и контактов.</p><div class="grid2">'
+  + F.area('Как оформить заказ', 'help.order', { t: 'lines', rows: 4 }) + F.area('Как оплатить заказ', 'help.pay', { t: 'lines', rows: 3 })
+  + F.area('Как подобрать размер', 'help.size', { t: 'lines', rows: 3, hint: 'Сюда можно вписать таблицу размеров' }) + F.area('Как оформить возврат', 'help.returns', { t: 'lines', rows: 4 }) + '</div></div>'
+  + '<div class="card"><h3>Акции</h3><p class="sub">Показывается, когда ни у одного товара нет старой цены.</p><div class="grid2">' + F.text('Текст', 'saleEmpty', { full: true }) + '</div></div>';
+
+// ---------- КОНТАКТЫ ----------
+VIEWS.contacts = () => '<div class="card"><h3>Бутик</h3><p class="sub">&nbsp;</p><div class="grid2">'
+  + F.text('Адрес', 'shop.addr', { full: true }) + F.text('График работы', 'shop.hours', { full: true, ph: 'Ежедневно, 10:00–21:00' }) + F.text('Ссылка на 2ГИС', 'shop.map', { full: true }) + '</div></div>'
+  + '<div class="card"><h3>Связь</h3><p class="sub">Номер WhatsApp — в любом виде, ссылка соберётся сама.</p><div class="grid2">'
+  + F.text('WhatsApp', 'shop.waShow', { ph: '+996 500 000 000' }) + F.text('Instagram', 'shop.ig') + F.text('TikTok', 'shop.tt') + F.text('Telegram', 'shop.tg') + '</div></div>';
+
+// ---------- НАСТРОЙКИ ----------
+VIEWS.settings = () => {
+  const cols = Object.keys(S.colors);
+  return '<div class="card"><h3>Категории</h3><p class="sub">Фильтр в каталоге и меню. Порядок — как здесь.</p>'
+    + S.categories.map((c, i) => '<div class="item" style="padding:10px 14px"><div class="row"><input class="inp" style="flex:1" data-catn="' + i + '" value="' + esc(c) + '">' + listBtns('categories', i, S.categories.length) + '</div></div>').join('')
+    + '<button class="btn line sm" data-add="categories" data-tpl=\'"Новая категория"\'>' + I.plus + ' Добавить категорию</button></div>'
+    + '<div class="card"><h3>Цвета</h3><p class="sub">Кружки цвета в карточках и фильтре.</p>'
+    + cols.map((c, i) => '<div class="item" style="padding:10px 14px"><div class="row"><input type="color" value="' + esc(S.colors[c]) + '" data-colhex="' + esc(c) + '" style="width:40px;height:36px;border:0;background:none;padding:0;cursor:pointer"><input class="inp" style="flex:1" data-coln="' + esc(c) + '" value="' + esc(c) + '"><button class="ib" title="Удалить" data-coldel="' + esc(c) + '">' + I.del + '</button></div></div>').join('')
+    + '<button class="btn line sm" id="addCol">' + I.plus + ' Добавить цвет</button></div>';
+};
+document.addEventListener('change', (e) => {
+  const cn = e.target.closest('[data-catn]');
+  if (cn) { const i = +cn.dataset.catn, old = S.categories[i], v = cn.value.trim(); if (!v) return; S.categories[i] = v; S.products.forEach((p) => { if (p.cat === old) p.cat = v; }); setDirty(true); return; }
+  const hx = e.target.closest('[data-colhex]'); if (hx) { S.colors[hx.dataset.colhex] = hx.value; setDirty(true); return; }
+  const nm = e.target.closest('[data-coln]');
+  if (nm) { const old = nm.dataset.coln, v = nm.value.trim(); if (!v || v === old || S.colors[v]) { nm.value = old; return; } const o = {}; Object.keys(S.colors).forEach((k) => { o[k === old ? v : k] = S.colors[k]; }); S.colors = o; S.products.forEach((p) => { p.colors = (p.colors || []).map((c) => c === old ? v : c); }); setDirty(true); rerender(); }
+});
+document.addEventListener('click', (e) => {
+  const d = e.target.closest('[data-coldel]'); if (d) { const c = d.dataset.coldel; const n = S.products.filter((p) => (p.colors || []).includes(c)).length; if (!confirm('Удалить цвет «' + c + '»?' + (n ? ' Он есть у товаров: ' + n + '.' : ''))) return; delete S.colors[c]; setDirty(true); rerender(); return; }
+  if (e.target.closest('#addCol')) { let n = 'Новый цвет', k = 2; while (S.colors[n]) n = 'Новый цвет ' + k++; S.colors[n] = '#999999'; setDirty(true); rerender(); }
+});
+
+// ---------- предпросмотр ----------
+$('#previewBtn').addEventListener('click', async () => {
+  const data = JSON.parse(JSON.stringify(S));
+  const sub = (p) => pending[p] ? 'data:image/jpeg;base64,' + pending[p].b64 : p;
+  data.products.forEach((p) => { p.photos = (p.photos || []).map(sub); });
+  data.home.slides.forEach((s) => { s.img = sub(s.img); }); data.home.ed.forEach((s) => { s.img = sub(s.img); s.img2 = sub(s.img2); }); data.home.clubImg = sub(data.home.clubImg);
+  data.about.imgs = data.about.imgs.map(sub); data.deliveryPage.cards.forEach((c) => { c.img = sub(c.img); });
+  try { localStorage.setItem('mosss-preview', JSON.stringify(data)); window.open('../?preview=1', '_blank'); }
+  catch (e) { toast('Слишком много новых фото для предпросмотра — опубликуйте или посмотрите после публикации', true); }
+});
+
+// ---------- публикация ----------
+function used() {
+  const set = new Set(allImages());
+  return Object.keys(pending).filter((p) => S.products.some((x) => (x.photos || []).includes(p)) || [S.home.clubImg].concat(S.home.slides.map((s) => s.img), S.home.ed.map((s) => s.img), S.home.ed.map((s) => s.img2), S.about.imgs, S.deliveryPage.cards.map((c) => c.img)).includes(p));
+}
+function check() {
+  const bad = S.products.filter((p) => !p.name.trim());
+  if (bad.length) return 'У товара нет названия — заполните или удалите его';
+  if (S.delivery.filter((d) => d.pickup).length > 1) return 'Самовывоз может быть только один';
+  return '';
+}
+$('#publishBtn').addEventListener('click', async () => {
+  const err = check(); if (err) { toast(err, true); return; }
+  busy('Публикуем…');
+  try {
+    const cur = await gh('/contents/' + DATA + '?ref=' + BRANCH + '&t=' + Date.now());
+    if (cur.sha !== loadedSha && !confirm('Пока вы редактировали, сайт кто-то уже изменил. Если продолжить, ваши правки заменят их. Продолжить?')) { busy(false); return; }
+    const ref = await gh('/git/ref/heads/' + BRANCH);
+    const base = await gh('/git/commits/' + ref.object.sha);
+    const tree = [];
+    const imgs = used();
+    let k = 0;
+    for (const p of imgs) { busy('Загружаем фото ' + (++k) + ' из ' + imgs.length + '…'); const b = await gh('/git/blobs', { method: 'POST', body: { content: pending[p].b64, encoding: 'base64' } }); tree.push({ path: p, mode: '100644', type: 'blob', sha: b.sha }); }
+    busy('Сохраняем…');
+    const text = (header || '// Данные сайта MOSSS. Меняются через админку (admin/).\n') + 'window.SITE = ' + JSON.stringify(S, null, 1) + ';\n';
+    const blob = await gh('/git/blobs', { method: 'POST', body: { content: text, encoding: 'utf-8' } });
+    tree.push({ path: DATA, mode: '100644', type: 'blob', sha: blob.sha });
+    const t = await gh('/git/trees', { method: 'POST', body: { base_tree: base.tree.sha, tree } });
+    const c = await gh('/git/commits', { method: 'POST', body: { message: 'Админка: изменения на сайте' + (imgs.length ? ' (+' + imgs.length + ' фото)' : ''), tree: t.sha, parents: [ref.object.sha] } });
+    await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: c.sha } });
+    loadedSha = blob.sha;
+    imgs.forEach((p) => { delete pending[p]; });
+    setDirty(false);
+    const st = $('#status'); st.className = 'status ok'; st.querySelector('span').textContent = 'Опубликовано · сайт обновится через 1–2 минуты';
+    toast('Готово! Сайт обновится через 1–2 минуты');
+    rerender();
+  } catch (e) {
+    toast(e.status === 401 ? 'Ключ больше не действует — войдите заново' : e.status === 403 || e.status === 404 ? 'У ключа нет права записи в репозиторий — нужен доступ Contents: Read and write' : 'Не получилось опубликовать: ' + e.message, true);
+  } finally { busy(false); }
+});
+
+// ---------- старт ----------
+// тестовый режим: только на localhost, ?dev=1 — без GitHub, публикация не отправляется
+const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]dev=1/.test(location.search);
+if (DEV) {
+  gh = async (path, opt) => {
+    if (path.indexOf('/contents/') === 0) { const t = await (await fetch('../' + DATA, { cache: 'no-store' })).text(); return { sha: 'dev', content: btoa(String.fromCharCode(...new TextEncoder().encode(t))) }; }
+    if (path === '') return { permissions: { push: true } };
+    if (path.indexOf('/git/ref/') === 0) return { object: { sha: 'dev' } };
+    if (path.indexOf('/git/commits/') === 0) return { tree: { sha: 'dev' } };
+    console.log('[dev] ' + (opt && opt.method) + ' ' + path, opt && opt.body && (opt.body.message || opt.body.path || ''));
+    if (path === '/git/blobs' && opt.body.encoding === 'utf-8') window.__devText = opt.body.content;
+    return { sha: 'dev' };
+  };
+}
+let saved = ''; try { saved = localStorage.getItem('mosss-token') || sessionStorage.getItem('mosss-token') || ''; } catch (e) {}
+if (DEV) login('dev', false); else if (saved) login(saved, true); else $('#login').classList.remove('hide');
+})();
+</script>
+</body>
+</html>

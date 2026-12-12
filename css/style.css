@@ -414,3 +414,35 @@ a.btn{text-decoration:none;box-sizing:border-box}
 @media (max-width:640px){.tiers4{gap:8px}.tiers4 .tier span:nth-child(2){font-size:36px !important}}
 @media (max-width:640px){.club-hero{padding:48px 16px !important}.club-hero .inp{min-width:0}.club-hero .fld{min-width:0}}
 @media (max-width:640px){.club-hero *{min-width:0}.club-hero .inp{width:100%}}
+
+/* ===== Нежно-розовый акцент (по просьбе клиента, 12.2026) ===== */
+:root{--pk-50:#FDF3F6;--pk-100:#FAE4EB;--pk-200:#F4CAD6;--pk-400:#E3A1B4;--pk-600:#C2718A}
+::selection{background:var(--pk-200);color:#000}
+.hd button:focus-visible{outline-color:var(--pk-400)}
+/* бегущая строка */
+.tick{background:var(--pk-400)}
+/* подчёркивания меню и ссылки */
+.hn2::after,.nb::after{background:var(--pk-600);height:1.5px}
+.nb:hover,.nb-on{color:#000}
+.lk:hover,.pn:hover,.mega-l:hover,.ft-a:hover{color:var(--pk-600)}
+.newl{color:var(--pk-600)}
+.pink{color:var(--pk-400) !important}.pink:hover{color:var(--pk-600) !important}
+/* метки на карточках */
+.bd-new{background:linear-gradient(110deg,var(--pk-200) 40%,#FDEEF2 50%,var(--pk-200) 60%) 0 0/250% 100%;color:#7E3550}
+.bd-sale{background:var(--pk-600);color:#fff}
+/* счётчик корзины, точки слайдера, выбор в оформлении */
+.cnt-b{background:var(--pk-600);color:#fff}
+.dot2-on{background:var(--pk-200)}
+.dot i{background:var(--pk-600)}
+/* мягкие наведения */
+.tier:hover,.rcard:hover,.dv-pcard:hover,.sz:hover,.sw:hover{border-color:var(--pk-400)}
+.chipx:hover{background:var(--pk-100)}
+.sitem:hover,.qty:hover,.hd .ib:hover{background:var(--pk-50)}
+.dv-steps li:hover .dv-n{background:var(--pk-400);color:#fff}
+.ft-field:focus-within{border-color:var(--pk-400)}
+.ft-pill:hover{border-color:var(--pk-400)}
+/* светлый футер с розовым оттенком */
+.ft{background:var(--pk-50)}
+.bd-hit{background:var(--pk-400);color:#fff}
+.ul2{text-decoration-color:var(--pk-400);text-decoration-thickness:1.5px}
+.hero-cap:hover{background:rgba(194,113,138,.72)}

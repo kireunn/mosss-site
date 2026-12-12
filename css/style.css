@@ -446,3 +446,10 @@ a.btn{text-decoration:none;box-sizing:border-box}
 .bd-hit{background:var(--pk-400);color:#fff}
 .ul2{text-decoration-color:var(--pk-400);text-decoration-thickness:1.5px}
 .hero-cap:hover{background:rgba(194,113,138,.72)}
+/* убрать синюю подсветку нажатия на телефоне, фокус — розовый */
+html{-webkit-tap-highlight-color:transparent}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+button:focus,a:focus{outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pk-400);outline-offset:3px}
+.mtab-on{text-decoration-color:var(--pk-400);text-decoration-thickness:1.5px}
+.mtab:active,.big:active,.hn2:active{color:var(--pk-600)}

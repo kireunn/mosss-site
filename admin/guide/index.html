@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Инструкция к админке · MOSSS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F6F5;--card:#fff;--ink:#111;--mut:#7A7A7A;--line:#E6E6E6;--soft:#F0F0EF;--mark:#E8442E}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Montserrat,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1240px;margin:0 auto;gap:48px;padding:0 32px}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:40px 0 40px;font-size:13px}
+aside img{height:28px;display:block;margin-bottom:28px}
+aside nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:#555}
+aside nav a:hover{background:var(--soft);color:#000}
+aside nav a.on{background:#000;color:#fff}
+aside nav .sub{padding-left:22px;font-size:12px;color:var(--mut)}
+main{padding:48px 0 120px;min-width:0}
+.hero{background:var(--card);border-radius:20px;padding:44px 44px 40px;margin-bottom:28px}
+.hero .k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.hero h1{font-size:40px;line-height:1.15;font-weight:500;margin:10px 0 14px}
+.hero p{margin:0;color:#444;max-width:640px}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:999px;background:#000;color:#fff;text-decoration:none;font-size:14px;font-weight:500;border:1px solid #000}
+.btn.line{background:#fff;color:#000}
+.btn:hover{background:#000;color:#fff;opacity:.88}
+section{background:var(--card);border-radius:20px;padding:40px 44px;margin-bottom:20px}
+h2{font-size:26px;font-weight:500;margin:0 0 6px;display:flex;align-items:baseline;gap:14px}
+h2 .n{font-size:13px;color:var(--mut);font-weight:500;letter-spacing:.1em}
+h3{font-size:18px;font-weight:600;margin:36px 0 8px}
+.lead{color:#555;margin:0 0 22px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:5px 0}
+b{font-weight:600}
+figure{margin:20px 0 26px}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:var(--soft);cursor:zoom-in}
+figure.narrow img{max-width:520px}
+figure.phone{display:flex;gap:18px;flex-wrap:wrap}
+figure.phone img{width:260px;max-width:46%}
+figcaption{font-size:13px;color:var(--mut);margin-top:10px}
+.legend{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.legend li{display:flex;gap:12px;align-items:flex-start;margin:0}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px;margin:0 0 20px}
+.steps li{counter-increment:s;display:flex;gap:14px;margin:0;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:#000;color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 6px}
+.flow div{background:var(--soft);border-radius:14px;padding:20px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+.flow span{font-size:14px;color:#555}
+.flow i{font-style:normal;font-size:12px;color:var(--mut);letter-spacing:.12em}
+.note{background:var(--soft);border-radius:12px;padding:16px 20px;margin:18px 0;font-size:15px}
+.note.warn{background:#FFF4E5}
+.note b:first-child{display:block;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 18px}
+td,th{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:500}
+td:first-child{font-weight:500;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:var(--soft);color:#555}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font-size:20px;line-height:1;color:var(--mut)}
+.faq details[open] summary::after{content:"–"}
+.faq details > div{padding-top:10px;color:#444}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;place-items:center;z-index:100;padding:24px;cursor:zoom-out}
+.lb.on{display:grid}
+.lb img{max-width:100%;max-height:100%;border-radius:10px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
+@media (max-width:960px){
+  .wrap{grid-template-columns:1fr;padding:0 14px;gap:0}
+  aside{display:none}
+  main{padding-top:14px}
+  .hero{padding:30px 22px}
+  .hero h1{font-size:30px}
+  section{padding:28px 20px;border-radius:16px}
+  h2{font-size:22px}
+  .flow{grid-template-columns:1fr}
+  td:first-child{white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <img src="../../img/logo-gray.png" alt="MOSSS">
+  <nav id="toc">
+    <a href="#start">Главное за минуту</a>
+    <a href="#login">Вход</a>
+    <a href="#screen">Как устроена админка</a>
+    <a href="#products">Товары</a>
+    <a class="sub" href="#edit">Изменить товар</a>
+    <a class="sub" href="#photos">Фотографии</a>
+    <a class="sub" href="#sale">Скидка</a>
+    <a class="sub" href="#new">Новый товар</a>
+    <a href="#publish">Предпросмотр и публикация</a>
+    <a href="#home">Главная</a>
+    <a href="#delivery">Доставка и оплата</a>
+    <a href="#club">Клуб</a>
+    <a href="#about">О бренде</a>
+    <a href="#faq">Вопросы и помощь</a>
+    <a href="#contacts">Контакты</a>
+    <a href="#settings">Категории и цвета</a>
+    <a href="#phone">С телефона</a>
+    <a href="#howto">Частые ситуации</a>
+    <a href="#key">Ключ доступа</a>
+  </nav>
+</aside>
+
+<main>
+<div class="hero">
+  <div class="k">MOSSS · инструкция</div>
+  <h1>Как работать с админкой сайта</h1>
+  <p>В админке можно менять на сайте всё: товары, цены, фото, скидки, главную страницу, доставку, клуб, тексты и контакты. Программировать ничего не нужно, всё делается кнопками, как в обычном приложении.</p>
+  <div class="btns">
+    <a class="btn" href="https://kireunn.github.io/mosss-site/admin/" target="_blank" rel="noopener">Открыть админку</a>
+    <a class="btn line" href="https://kireunn.github.io/mosss-site/" target="_blank" rel="noopener">Открыть сайт</a>
+  </div>
+</div>
+
+<!-- 1 -->
+<section id="start">
+  <h2><span class="n">01</span>Главное за минуту</h2>
+  <p class="lead">Любая правка делается в три шага:</p>
+  <div class="flow">
+    <div><i>ШАГ 1</i><b>Измените</b><span>Меняйте цены, фото и тексты. Всё сразу сохраняется в черновик, сайт пока прежний.</span></div>
+    <div><i>ШАГ 2</i><b>Проверьте</b><span>Кнопка <b>«Предпросмотр»</b> покажет сайт с вашими правками. Его видите только вы.</span></div>
+    <div><i>ШАГ 3</i><b>Опубликуйте</b><span>Кнопка <b>«Опубликовать»</b> выкладывает правки на сайт. Покупатели увидят их через 1–2 минуты.</span></div>
+  </div>
+  <div class="note"><b>Пока вы не нажали «Опубликовать», на сайте ничего не меняется.</b> Поэтому можно спокойно пробовать: если что-то пошло не так, просто не публикуйте.</div>
+</section>
+
+<!-- 2 -->
+<section id="login">
+  <h2><span class="n">02</span>Вход</h2>
+  <p class="lead">Адрес админки: <a href="https://kireunn.github.io/mosss-site/admin/" target="_blank" rel="noopener"><b>kireunn.github.io/mosss-site/admin</b></a>. Добавьте его в закладки.</p>
+  <figure class="narrow"><img src="img/01-login.jpg" alt="Экран входа" loading="lazy"><figcaption>Экран входа в админку</figcaption></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>Ключ доступа.</b> Это длинный пароль, который начинается с <code>github_pat_</code>. Его выдаёт Эрик. Вставьте ключ целиком: Ctrl+V на компьютере, «Вставить» на телефоне.</span></li>
+    <li><span class="dot">2</span><span><b>Запомнить на этом устройстве.</b> Если включено, при следующем входе ключ вводить не нужно. На чужом компьютере выключите.</span></li>
+    <li><span class="dot">3</span><span><b>Войти.</b></span></li>
+  </ul>
+  <div class="note warn"><b>Ключ — как пароль от сайта.</b> Не публикуйте его и не отправляйте посторонним. С ним можно менять сайт. Если ключ попал не туда, напишите Эрику: он отключит старый и выдаст новый.</div>
+  <p>Если появилась надпись <b>«Ключ не подошёл»</b>, ключ скопировался не полностью или его срок закончился. Скопируйте ещё раз целиком. Если не помогло, попросите новый ключ (см. раздел <a href="#key">«Ключ доступа»</a>).</p>
+  <p>Кнопка <b>«Выйти»</b> находится слева внизу. Она удаляет ключ с этого устройства.</p>
+</section>
+
+<!-- 3 -->
+<section id="screen">
+  <h2><span class="n">03</span>Как устроена админка</h2>
+  <figure><img src="img/02-overview.jpg" alt="Общий вид админки" loading="lazy"></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>Разделы.</b> Товары, Главная, Доставка и оплата, Клуб, О бренде, Вопросы и помощь, Контакты, Категории и цвета. Внизу ссылки «Открыть сайт» и «Выйти».</span></li>
+    <li><span class="dot">2</span><span><b>Статус.</b> Серая точка с надписью «Всё опубликовано» значит, что на сайте последняя версия. Жёлтая точка с надписью «Есть неопубликованные изменения» значит, что правки ещё не выложены.</span></li>
+    <li><span class="dot">3</span><span><b>Предпросмотр.</b> Открывает сайт с вашими правками в новой вкладке. Покупатели его не видят.</span></li>
+    <li><span class="dot">4</span><span><b>Опубликовать.</b> Выкладывает все правки на сайт. Кнопка становится активной, когда есть что публиковать.</span></li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section id="products">
+  <h2><span class="n">04</span>Товары</h2>
+  <p class="lead">Здесь все товары магазина. <b>Порядок в списке совпадает с порядком в каталоге на сайте.</b></p>
+  <figure><img src="img/03-products.jpg" alt="Список товаров" loading="lazy"></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>Поиск</b> по названию.</span></li>
+    <li><span class="dot">2</span><span><b>Фильтры:</b> Женщинам, Мужчинам, Унисекс, Со скидкой, Скоро, Скрытые.</span></li>
+    <li><span class="dot">3</span><span><b>Добавить товар.</b> Создаёт новую карточку (подробно в разделе <a href="#new">«Новый товар»</a>).</span></li>
+    <li><span class="dot">4</span><span><b>Строка товара.</b> Нажмите на неё, чтобы открыть и изменить товар. Под названием показаны метки: <span class="tag">Новинка</span> <span class="tag">Хит</span> <span class="tag">Скидка</span> <span class="tag">Kaspi</span> <span class="tag">Скрыт</span>.</span></li>
+  </ul>
+  <h3>Быстрые кнопки справа</h3>
+  <figure><img src="img/04-row.jpg" alt="Кнопки в строке товара" loading="lazy"></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>Глаз:</b> скрыть товар с сайта или показать снова. Товар не удаляется, его просто не видно покупателям. Удобно, если вещь временно закончилась.</span></li>
+    <li><span class="dot">2</span><span><b>Копия:</b> делает такой же товар рядом. Удобно для другого цвета: скопируйте, поменяйте фото и цвет.</span></li>
+    <li><span class="dot">3</span><span><b>Шесть точек:</b> зажмите и перетащите строку выше или ниже, чтобы поменять место товара в каталоге.</span></li>
+  </ul>
+
+  <h3 id="edit">Изменить товар</h3>
+  <p>Нажмите на товар, и справа откроется его карточка. <b>Все правки сохраняются в черновик сразу.</b> Кнопка <b>«Готово»</b> просто закрывает окно.</p>
+  <figure><img src="img/05-drawer.jpg" alt="Окно товара" loading="lazy"></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>Главное фото</b> с подписью «Главное». Оно показывается в каталоге. Второе фото появляется при наведении мышкой.</span></li>
+    <li><span class="dot">2</span><span><b>Добавить фото</b> с компьютера или телефона. На компьютере фото можно просто перетащить в эту рамку.</span></li>
+    <li><span class="dot">3</span><span><b>Из уже загруженных:</b> выбрать фото, которое уже есть на сайте.</span></li>
+    <li><span class="dot">4</span><span><b>Готово:</b> закрыть окно товара.</span></li>
+  </ul>
+
+  <h3 id="photos">Фотографии</h3>
+  <ul>
+    <li><b>Поменять порядок:</b> перетащите фото мышкой. То, что встанет первым, станет главным.</li>
+    <li><b>Убрать фото:</b> наведите на него и нажмите крестик в углу.</li>
+    <li>Новые фото помечены жёлтой меткой <b>«новое»</b>. Они попадут на сайт после публикации.</li>
+    <li>Подходят обычные фото с телефона. Админка сама уменьшает их, чтобы сайт открывался быстро.</li>
+    <li>Лучше всего смотрятся <b>вертикальные</b> фото (как для сторис или поста 4:5) на светлом фоне.</li>
+  </ul>
+  <figure><img src="img/06-photo-x.jpg" alt="Убрать фото — крестик" loading="lazy"><figcaption>Крестик, чтобы убрать фото, появляется при наведении</figcaption></figure>
+  <figure><img src="img/12-picker.jpg" alt="Выбор из загруженных фото" loading="lazy"><figcaption>«Из уже загруженных» открывает все фото сайта. Нажмите на нужное или загрузите новое кнопкой справа сверху.</figcaption></figure>
+
+  <h3>Основное: название, цена, раздел</h3>
+  <figure><img src="img/07-main.jpg" alt="Основные поля товара" loading="lazy"></figure>
+  <table>
+    <tr><th>Поле</th><th>Что это</th></tr>
+    <tr><td>Название</td><td>Как товар называется на сайте.</td></tr>
+    <tr><td>Цена, сом</td><td>Текущая цена. Пишите только число: <code>3200</code>.</td></tr>
+    <tr><td>Старая цена</td><td>Заполняйте, только если товар со скидкой. Подробнее в разделе <a href="#sale">«Скидка»</a> ниже.</td></tr>
+    <tr><td>Раздел</td><td>Женщинам, Мужчинам или Унисекс. Унисекс показывается в обоих разделах.</td></tr>
+    <tr><td>Категория</td><td>Худи и свитшоты, Штаны, Куртки и т. д. Список категорий меняется в разделе «Категории и цвета».</td></tr>
+    <tr><td>Ссылка на Kaspi</td><td>Если вставить ссылку, в карточке товара появится кнопка «Купить на Kaspi». Если поле пустое, кнопки нет.</td></tr>
+  </table>
+
+  <h3 id="sale">Скидка</h3>
+  <p>Чтобы сделать скидку, в <b>«Цена»</b> впишите новую цену, а в <b>«Старая цена»</b> — прежнюю. Админка сама посчитает процент. На сайте старая цена будет зачёркнута, а товар автоматически попадёт в раздел <b>«Акции»</b>.</p>
+  <figure><img src="img/13-sale.jpg" alt="Скидка" loading="lazy"><figcaption>Цена 3000, старая цена 3500: скидка −14%, товар попадает в «Акции»</figcaption></figure>
+  <p>Чтобы убрать скидку, очистите поле «Старая цена». Когда ни у одного товара скидки нет, в «Акциях» показывается текст «На данный момент акций нет…». Его можно поменять в разделе <a href="#faq">«Вопросы и помощь»</a>.</p>
+
+  <h3>Цвета и размеры</h3>
+  <p>Нажмите на цвет или размер, чтобы выбрать его (станет чёрным). Нажмите ещё раз, чтобы снять выбор. Можно выбрать несколько.</p>
+  <figure><img src="img/08-colors.jpg" alt="Цвета" loading="lazy"></figure>
+  <figure><img src="img/09-sizes.jpg" alt="Размеры" loading="lazy"><figcaption>«Стандарт» означает один размер для всех (oversize). Его нельзя выбрать вместе с S, M, L.</figcaption></figure>
+  <p>Нужного цвета нет в списке? Добавьте его в разделе <a href="#settings">«Категории и цвета»</a>.</p>
+
+  <h3>Описание и состав</h3>
+  <figure><img src="img/10-desc.jpg" alt="Описание и состав" loading="lazy"></figure>
+
+  <h3>Метки, копия и удаление</h3>
+  <figure><img src="img/11-tags.jpg" alt="Метки товара" loading="lazy"></figure>
+  <table>
+    <tr><th>Метка</th><th>Что делает</th></tr>
+    <tr><td>Новинка</td><td>Товар в разделе «Новинки» и в блоке новинок на главной.</td></tr>
+    <tr><td>Бестселлер</td><td>Товар в разделе «Бестселлеры».</td></tr>
+    <tr><td>Скоро в наличии</td><td>Товар виден, но купить его нельзя. Вместо «В корзину» показывается кнопка «Узнать о поступлении».</td></tr>
+    <tr><td>Скрыть с сайта</td><td>Товар не виден покупателям, но остаётся в админке.</td></tr>
+  </table>
+  <p><b>«Удалить товар»</b> удаляет его совсем, админка сначала спросит подтверждение. Если вещь может вернуться, лучше её <b>скрыть</b>, а не удалять.</p>
+
+  <h3 id="new">Новый товар</h3>
+  <ol class="steps">
+    <li><span>В разделе «Товары» нажмите <b>«Добавить товар»</b>. Новая карточка появится первой в списке.</span></li>
+    <li><span>Добавьте фото. Первое станет главным.</span></li>
+    <li><span>Впишите <b>название</b> и <b>цену</b>, выберите раздел и категорию.</span></li>
+    <li><span>Отметьте цвета и размеры, напишите описание и состав.</span></li>
+    <li><span>Метка «Новинка» у нового товара уже включена. Если не нужна, выключите.</span></li>
+    <li><span>Нажмите «Готово», затем <b>«Предпросмотр»</b>, чтобы проверить, и <b>«Опубликовать»</b>.</span></li>
+  </ol>
+  <figure><img src="img/15-new.jpg" alt="Новый товар" loading="lazy"><figcaption>Пустая карточка нового товара</figcaption></figure>
+  <div class="note"><b>Без названия опубликовать нельзя.</b> Админка подскажет: «У товара нет названия — заполните или удалите его».</div>
+</section>
+
+<!-- 5 -->
+<section id="publish">
+  <h2><span class="n">05</span>Предпросмотр и публикация</h2>
+  <p class="lead">После любой правки сверху появляется жёлтая точка и становится активной кнопка «Опубликовать».</p>
+  <figure><img src="img/14-dirty.jpg" alt="Есть неопубликованные изменения" loading="lazy"><figcaption>«Есть неопубликованные изменения»: правки сохранены в черновик, но ещё не на сайте</figcaption></figure>
+  <h3>Предпросмотр</h3>
+  <p>Нажмите <b>«Предпросмотр»</b>, и в новой вкладке откроется сайт с вашими правками. Вверху вкладки будет написано «Предпросмотр · MOSSS». Его видите только вы, покупатели видят прежний сайт.</p>
+  <h3>Опубликовать</h3>
+  <p>Нажмите <b>«Опубликовать»</b> и подождите несколько секунд. Если были новые фото, админка покажет «Загружаем фото 1 из 3…».</p>
+  <figure><img src="img/16-published.jpg" alt="Опубликовано" loading="lazy"></figure>
+  <figure><img src="img/16b-toast.jpg" alt="Готово! Сайт обновится через 1–2 минуты" loading="lazy"><figcaption>Сообщение после успешной публикации</figcaption></figure>
+  <p>Через <b>1–2 минуты</b> правки появятся на сайте. Если сразу не видно, обновите страницу сайта. На компьютере: Ctrl+F5. На телефоне: потяните страницу вниз.</p>
+  <h3>Что важно знать</h3>
+  <ul>
+    <li><b>Черновик хранится в этом браузере.</b> Если закрыть вкладку, не опубликовав, при следующем входе админка спросит: «Есть неопубликованный черновик… Восстановить?». Тексты и цены восстановятся, а <b>новые фото придётся добавить заново</b>. Поэтому после загрузки фото лучше сразу публиковать.</li>
+    <li>Черновик с компьютера не виден на телефоне, и наоборот. Начали правку на одном устройстве — там же и опубликуйте.</li>
+    <li>Если сайт одновременно правят двое, при публикации появится предупреждение «Пока вы редактировали, сайт кто-то уже изменил…». Если продолжить, ваши правки заменят чужие. Лучше договоритесь, кто правит в данный момент.</li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="home">
+  <h2><span class="n">06</span>Главная страница</h2>
+  <p class="lead">Всё, что видно на главной странице сайта.</p>
+  <h3>Бегущая строка</h3>
+  <p>Короткое слово, которое бежит по самому верху сайта, например «новинки» или «новый дроп». Нажатие на строку ведёт в «Новинки».</p>
+  <figure><img src="img/17-home-1.jpg" alt="Бегущая строка" loading="lazy"></figure>
+  <h3>Слайдер</h3>
+  <p>Большие фото в начале главной. Они меняются сами каждые 6 секунд.</p>
+  <figure><img src="img/17-home-2.jpg" alt="Слайдер на главной" loading="lazy"></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>Стрелки:</b> поменять порядок слайдов.</span></li>
+    <li><span class="dot">2</span><span><b>Корзина:</b> удалить слайд.</span></li>
+    <li><span class="dot">3</span><span><b>Заменить фото.</b> Лучше брать горизонтальные или квадратные фото хорошего качества.</span></li>
+    <li><span class="dot">4</span><span><b>Куда ведёт:</b> раздел или конкретный товар, который откроется по нажатию на слайд. Текст на кнопке слайда задаётся в поле «Подпись на кнопке».</span></li>
+    <li><span class="dot">5</span><span><b>Добавить слайд.</b></span></li>
+  </ul>
+  <p><b>«Что держать в кадре»:</b> на телефоне и компьютере фото обрезается по-разному. Здесь выбирается, какую часть фото не обрезать: верх (если важно лицо), центр или низ.</p>
+  <h3>Большие кадры</h3>
+  <p>Пять крупных фото между подборками товаров. Для каждого выберите товар, на который ведёт кадр, и при желании своё фото. Если фото не выбрано, берётся главное фото товара.</p>
+  <figure><img src="img/17-home-3.jpg" alt="Большие кадры" loading="lazy"></figure>
+  <h3>Баннер клуба</h3>
+  <figure><img src="img/17-home-4.jpg" alt="Баннер клуба" loading="lazy"><figcaption>Фото и подпись баннера внизу главной. Он ведёт на страницу клуба.</figcaption></figure>
+</section>
+
+<!-- 7 -->
+<section id="delivery">
+  <h2><span class="n">07</span>Доставка и оплата</h2>
+  <h3>Способы доставки при оформлении заказа</h3>
+  <p>Это варианты, из которых покупатель выбирает в корзине.</p>
+  <figure><img src="img/18-delivery-1.jpg" alt="Способы доставки" loading="lazy"></figure>
+  <ul class="legend">
+    <li><span class="dot">1</span><span><b>Цена.</b> Пустое поле — на сайте будет «Рассчитаем» (как у Яндекса и СДЭК). <b>0</b> — «Бесплатно». Число — цена в сомах, например 350.</span></li>
+    <li><span class="dot">2</span><span><b>«Это самовывоз»</b> включается только у одного способа. Только для самовывоза покупатель может выбрать оплату в бутике.</span></li>
+  </ul>
+  <h3>Страница «Доставка и оплата»</h3>
+  <figure><img src="img/18-delivery-2.jpg" alt="Текст страницы доставки" loading="lazy"></figure>
+  <h3>Карточки на странице доставки</h3>
+  <p>Крупные карточки с фото, ценой и описанием каждого способа.</p>
+  <figure><img src="img/18-delivery-3.jpg" alt="Карточки доставки" loading="lazy"></figure>
+  <h3>Текст в карточке товара и в «Помощи»</h3>
+  <figure><img src="img/18-delivery-4.jpg" alt="Доставка в карточке товара" loading="lazy"><figcaption>Этот текст показывается в каждом товаре в блоке «Доставка и возврат»</figcaption></figure>
+  <figure><img src="img/18-delivery-5.jpg" alt="Как оплатить заказ" loading="lazy"><figcaption>Каждая строка станет отдельным абзацем на странице «Помощь»</figcaption></figure>
+</section>
+
+<!-- 8 -->
+<section id="club">
+  <h2><span class="n">08</span>Клуб</h2>
+  <p class="lead">Страница «Постоянным клиентам»: бонусы и скидки.</p>
+  <figure><img src="img/19-club-1.jpg" alt="Страница клуба" loading="lazy"></figure>
+  <figure><img src="img/19-club-2.jpg" alt="Бонусы и скидки" loading="lazy"><figcaption>Каждая карточка — один уровень. «Крупно» — это большая цифра (2%, 5%, 10%).</figcaption></figure>
+</section>
+
+<!-- 9 -->
+<section id="about">
+  <h2><span class="n">09</span>О бренде</h2>
+  <figure><img src="img/20-about-1.jpg" alt="Заголовок" loading="lazy"><figcaption>Заголовок из двух частей: вторая показывается серым</figcaption></figure>
+  <figure><img src="img/20-about-2.jpg" alt="Текст о бренде" loading="lazy"></figure>
+  <figure><img src="img/20-about-3.jpg" alt="Ценности" loading="lazy"><figcaption>Ценности: колонки внизу страницы, номера ставятся сами</figcaption></figure>
+  <figure><img src="img/20-about-4.jpg" alt="Фотогалерея" loading="lazy"><figcaption>Фотогалерея: перетаскивайте, чтобы поменять порядок. Крестик убирает фото.</figcaption></figure>
+</section>
+
+<!-- 10 -->
+<section id="faq">
+  <h2><span class="n">10</span>Вопросы и помощь</h2>
+  <figure><img src="img/21-faq-1.jpg" alt="Частые вопросы" loading="lazy"><figcaption>Частые вопросы: добавляйте, меняйте местами стрелками, удаляйте корзиной</figcaption></figure>
+  <figure><img src="img/21-faq-2.jpg" alt="Страница Помощь" loading="lazy"></figure>
+  <p>На странице «Помощь» каждая строка становится отдельным абзацем. Блоки «Сколько стоит доставка» и «Как связаться» собираются сами из разделов «Доставка» и «Контакты», их отдельно менять не нужно.</p>
+  <div class="note"><b>Таблица размеров</b> вписывается в поле «Как подобрать размер», каждый размер с новой строки, например: «S — обхват груди … см, длина … см».</div>
+  <figure><img src="img/21-faq-3.jpg" alt="Акции" loading="lazy"><figcaption>Текст, который видно в «Акциях», когда скидок нет</figcaption></figure>
+</section>
+
+<!-- 11 -->
+<section id="contacts">
+  <h2><span class="n">11</span>Контакты</h2>
+  <figure><img src="img/22-contacts-1.jpg" alt="Бутик" loading="lazy"><figcaption>Адрес, график работы и ссылка на 2ГИС</figcaption></figure>
+  <figure><img src="img/22-contacts-2.jpg" alt="Связь" loading="lazy"><figcaption>WhatsApp можно писать в любом виде, ссылка соберётся сама. Для Instagram, TikTok и Telegram вставляйте полные ссылки.</figcaption></figure>
+  <div class="note warn"><b>Впишите график работы.</b> Сейчас на сайте вместо него заглушка «[ГРАФИК РАБОТЫ]».</div>
+</section>
+
+<!-- 12 -->
+<section id="settings">
+  <h2><span class="n">12</span>Категории и цвета</h2>
+  <figure><img src="img/23-settings-1.jpg" alt="Категории" loading="lazy"></figure>
+  <p><b>Категории</b> — это фильтры в каталоге и пункты меню. Если переименовать категорию, все её товары переедут вместе с ней.</p>
+  <figure><img src="img/23-settings-2.jpg" alt="Цвета" loading="lazy"></figure>
+  <p><b>Цвета:</b> нажмите на кружок, чтобы выбрать оттенок, и поправьте название рядом. Кнопка «Добавить цвет» создаёт новый. После этого его можно отметить у товара.</p>
+</section>
+
+<!-- 13 -->
+<section id="phone">
+  <h2><span class="n">13</span>С телефона</h2>
+  <p class="lead">Админка работает и на телефоне. Разделы там переключаются кнопками под шапкой, их можно листать вбок. Фото можно добавлять прямо из галереи телефона.</p>
+  <figure class="phone"><img src="img/24-mobile.jpg" alt="Админка на телефоне" loading="lazy"><img src="img/25-mobile-drawer.jpg" alt="Товар на телефоне" loading="lazy"></figure>
+  <p>На телефоне в списке товаров нет быстрых кнопок (глаз, копия, перетаскивание). Скрыть товар или сделать копию можно внутри карточки товара: метка «Скрыть с сайта» и кнопка «Сделать копию». <b>Порядок товаров меняется только на компьютере.</b></p>
+</section>
+
+<!-- 14 -->
+<section id="howto" class="faq">
+  <h2><span class="n">14</span>Частые ситуации</h2>
+  <p class="lead">Короткие ответы: что нажать.</p>
+  <details><summary>Поменять цену</summary><div>Товары → нажмите на товар → «Цена» → «Готово» → «Опубликовать».</div></details>
+  <details><summary>Сделать скидку</summary><div>В «Цена» впишите новую цену, в «Старая цена» — прежнюю. Товар сам попадёт в «Акции». Чтобы убрать скидку, очистите «Старая цена».</div></details>
+  <details><summary>Товар закончился</summary><div>Нажмите на значок глаза в строке товара: товар скроется с сайта. Когда снова появится, нажмите ещё раз. Если ждёте поставку, можно включить метку «Скоро в наличии».</div></details>
+  <details><summary>Добавить новую вещь в другом цвете</summary><div>Нажмите «Копия» у похожего товара, замените фото и цвет и опубликуйте.</div></details>
+  <details><summary>Поменять главное фото товара</summary><div>Откройте товар и перетащите нужное фото на первое место.</div></details>
+  <details><summary>Поставить товар первым в каталоге</summary><div>Перетащите строку товара за шесть точек в самый верх списка.</div></details>
+  <details><summary>Поменять фото на главной</summary><div>Главная → Слайдер → «Заменить фото» → выберите из загруженных или «Загрузить новое».</div></details>
+  <details><summary>Опубликовала, а на сайте ничего не поменялось</summary><div>Подождите 1–2 минуты и обновите страницу сайта (Ctrl+F5 на компьютере, потянуть вниз на телефоне). Проверьте, что статус в админке — «Опубликовано».</div></details>
+  <details><summary>Ошибка «Ключ больше не действует» или «Ключ не подошёл»</summary><div>Срок ключа закончился или он скопирован не полностью. Попросите у Эрика новый ключ и войдите снова. Неопубликованные правки сохранятся в черновике.</div></details>
+  <details><summary>Сделала что-то не то</summary><div>Если ещё не опубликовали: нажмите «Выйти» и откажитесь от черновика при следующем входе, тогда всё вернётся как на сайте. Если уже опубликовали: исправьте и опубликуйте снова или напишите Эрику, он может вернуть прошлую версию сайта.</div></details>
+</section>
+
+<!-- 15 -->
+<section id="key">
+  <h2><span class="n">15</span>Ключ доступа</h2>
+  <p class="lead">Ключ действует ограниченное время, обычно 90 дней. Когда срок закончится, админка напишет «Ключ не подошёл». Тогда попросите у Эрика новый.</p>
+  <p>Для того, кто выдаёт ключ (под аккаунтом владельца сайта):</p>
+  <ol class="steps">
+    <li><span>Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</span></li>
+    <li><span>Token name: например «MOSSS admin». Expiration: 90 дней.</span></li>
+    <li><span>Repository access → <b>Only select repositories</b> → <b>mosss-site</b>.</span></li>
+    <li><span>Permissions → Add permissions → <b>Contents</b> → <b>Read and write</b>.</span></li>
+    <li><span><b>Generate token</b>. Скопируйте ключ кнопкой копирования (GitHub показывает его один раз) и вставьте в админку.</span></li>
+  </ol>
+</section>
+
+<footer>MOSSS · инструкция к админке сайта</footer>
+</main>
+</div>
+
+<div class="lb" id="lb"><img alt=""></div>
+<script>
+// увеличение скриншотов
+const lb = document.getElementById('lb');
+document.querySelectorAll('figure img').forEach(i => i.addEventListener('click', () => { lb.querySelector('img').src = i.src; lb.classList.add('on'); }));
+lb.addEventListener('click', () => lb.classList.remove('on'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+// подсветка пункта меню
+const links = [...document.querySelectorAll('#toc a')];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); } }), { rootMargin: '-20% 0px -70% 0px' });
+document.querySelectorAll('section[id], h3[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
